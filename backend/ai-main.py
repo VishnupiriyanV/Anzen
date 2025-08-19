@@ -68,7 +68,7 @@ def analyze_finding(client, result):
 def main():
     
     
-    api_key = "***REMOVED***" 
+    api_key = "add your API " 
 
     if api_key == "your_actual_api_key_here":
         print("ERROR: Please replace 'your_actual_api_key_here' with your real Groq API key in the script.")
