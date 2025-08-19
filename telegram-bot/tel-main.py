@@ -9,8 +9,8 @@ from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes
 
 
-TELEGRAM_BOT_TOKEN = "***REMOVED***"
-GROQ_API_KEY = "***REMOVED***"
+TELEGRAM_BOT_TOKEN = "Bot token"
+GROQ_API_KEY = "Give your API key"
 
 
 logging.basicConfig(
