@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 import json
 import os
 import shutil
@@ -88,3 +89,41 @@ def filter_to_changes(findings: list[Finding], changed: dict[str, set[int]]) -> 
     """Keep findings that touch at least one added line."""
     return [f for f in findings
             if any(n in changed.get(f.path, ()) for n in range(f.start_line, f.end_line + 1))]
+
+
+def load_ignore_patterns(root: str, ref: str | None = None) -> list[str]:
+    """Patterns from .semgrepignore. Semgrep skips that file for targets passed by name,
+    which is how changed files are passed, so Anzen applies it itself.
+
+    With `ref`, the file is read as of that commit: a pull request must not be able to
+    exclude its own code by editing .semgrepignore.
+    """
+    if ref:
+        proc = subprocess.run(["git", "show", f"{ref}:.semgrepignore"], cwd=root,
+                              capture_output=True, text=True)
+        if proc.returncode != 0:
+            return []
+        lines = [ln.strip() for ln in proc.stdout.splitlines()]
+    else:
+        try:
+            with open(os.path.join(root, ".semgrepignore"), encoding="utf-8") as f:
+                lines = [ln.strip() for ln in f]
+        except OSError:
+            return []
+    return [ln for ln in lines if ln and not ln.startswith(("#", "!", ":"))]
+
+
+def is_ignored(path: str, patterns: list[str]) -> bool:
+    for pat in patterns:
+        anchored = pat.startswith("/")
+        pat = pat.strip("/") if pat.endswith("/") else pat.lstrip("/")
+        if not pat:
+            continue
+        parts = path.split("/")
+        if pat in parts[:-1] and not anchored and "/" not in pat:
+            return True  # directory name anywhere in the path
+        if path == pat or path.startswith(pat + "/"):
+            return True
+        if fnmatch.fnmatch(path, pat) or (not anchored and fnmatch.fnmatch(parts[-1], pat)):
+            return True
+    return False

@@ -5,10 +5,10 @@ build-backend = "hatchling.build"
 [project]
 name = "anzen"
 version = "2.0.0"
-description = "Semgrep findings, triaged by Claude, posted as pull request review comments."
+description = "Semgrep findings, triaged by an LLM (Groq, Gemini, Claude, OpenAI or local), posted as pull request review comments."
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["anthropic>=2.18"]
+dependencies = ["openai>=1.40", "anthropic>=2.18"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

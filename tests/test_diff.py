@@ -38,3 +38,14 @@ def test_added_lines_per_file():
 def test_pure_deletion_is_dropped():
     d = "--- a/x.py\n+++ b/x.py\n@@ -5,2 +4,0 @@\n-a\n-b\n"
     assert parse_unified_diff(d) == {}
+
+
+def test_semgrepignore_matching():
+    from anzen.scanner import is_ignored
+    pats = ["tests/fixtures/", "*.min.js", "vendor/", "/build"]
+    assert is_ignored("tests/fixtures/app.py", pats)
+    assert is_ignored("web/static/app.min.js", pats)
+    assert is_ignored("src/vendor/lib.py", pats)
+    assert is_ignored("build/out.py", pats)
+    assert not is_ignored("src/build/out.py", pats)
+    assert not is_ignored("tests/test_x.py", pats)

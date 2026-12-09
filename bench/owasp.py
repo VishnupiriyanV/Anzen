@@ -6,8 +6,8 @@ that file. We compare Semgrep alone with Semgrep + triage, where a finding the t
 calls a false positive no longer counts as a flag.
 
     git clone --depth 1 https://github.com/OWASP-Benchmark/BenchmarkPython
-    python bench/owasp.py --benchmark BenchmarkPython --triage off           # free baseline
-    python bench/owasp.py --benchmark BenchmarkPython --triage claude --limit 200
+    python bench/owasp.py --benchmark BenchmarkPython --provider off           # free baseline
+    python bench/owasp.py --benchmark BenchmarkPython --provider groq --limit 200
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ import glob
 import json
 import os
 import random
+import re
 import sys
 import time
 
@@ -28,28 +29,44 @@ from anzen.scanner import DEFAULT_CONFIGS, run_semgrep  # noqa: E402
 from anzen.triage import make_triager, triage_all  # noqa: E402
 
 
-def load_labels(bench: str) -> dict[str, tuple[str, bool]]:
+def load_labels(bench: str) -> dict[str, tuple[str, bool, str]]:
     path = sorted(glob.glob(os.path.join(bench, "expectedresults-*.csv")))[-1]
     labels = {}
     with open(path, newline="") as f:
         for row in csv.reader(f):
             if not row or row[0].startswith("#"):
                 continue
-            labels[row[0].strip()] = (row[1].strip(), row[2].strip().lower() == "true")
+            labels[row[0].strip()] = (row[1].strip(), row[2].strip().lower() == "true",
+                                      row[3].strip())
     return labels
 
 
 def metrics(labels: dict, flagged: set[str]) -> dict:
-    tp = sum(1 for t, (_, real) in labels.items() if real and t in flagged)
-    fp = sum(1 for t, (_, real) in labels.items() if not real and t in flagged)
-    fn = sum(1 for t, (_, real) in labels.items() if real and t not in flagged)
-    tn = sum(1 for t, (_, real) in labels.items() if not real and t not in flagged)
+    tp = sum(1 for t, (_, real, _) in labels.items() if real and t in flagged)
+    fp = sum(1 for t, (_, real, _) in labels.items() if not real and t in flagged)
+    fn = sum(1 for t, (_, real, _) in labels.items() if real and t not in flagged)
+    tn = sum(1 for t, (_, real, _) in labels.items() if not real and t not in flagged)
     tpr = tp / (tp + fn) if tp + fn else 0.0
     fpr = fp / (fp + tn) if fp + tn else 0.0
     precision = tp / (tp + fp) if tp + fp else 0.0
     return {"tp": tp, "fp": fp, "tn": tn, "fn": fn, "precision": round(precision, 4),
             "recall": round(tpr, 4), "fpr": round(fpr, 4),
-            "owasp_score": round(tpr - fpr, 4)}  # Youden's J, what OWASP scorecards plot
+            "youden_j": round(tpr - fpr, 4)}  # TPR - FPR; the OWASP score when CWE-matched
+
+
+def finding_cwes(f) -> set[str]:
+    return {m for c in f.cwe for m in re.findall(r"CWE-(\d+)", c)}
+
+
+def flagged(findings, labels, *, cwe_match: bool, keep=lambda f: True) -> set[str]:
+    """Test cases with a surviving finding; with cwe_match, only findings of the test's CWE
+    count (how OWASP scorecards score tools)."""
+    out = set()
+    for f in findings:
+        t = test_name(f.path)
+        if keep(f) and (not cwe_match or labels[t][2] in finding_cwes(f)):
+            out.add(t)
+    return out
 
 
 def test_name(path: str) -> str:
@@ -59,9 +76,11 @@ def test_name(path: str) -> str:
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--benchmark", required=True, help="path to a BenchmarkPython checkout")
-    p.add_argument("--triage", choices=["claude", "fake", "off"], default="off")
-    p.add_argument("--model", default="claude-opus-5-5")
-    p.add_argument("--effort", default="high")
+    p.add_argument("--provider", default="off",
+                   choices=["groq", "gemini", "openai", "ollama", "claude", "fake", "off"])
+    p.add_argument("--model")
+    p.add_argument("--effort")
+    p.add_argument("--base-url")
     p.add_argument("--limit", type=int, help="evaluate a random sample of this many test cases")
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--workers", type=int, default=8)
@@ -82,40 +101,50 @@ def main() -> int:
     findings = run_semgrep(root, targets, args.configs or DEFAULT_CONFIGS)
     print(f"semgrep: {len(findings)} findings in {len(targets)} files ({time.time() - t0:.0f}s)",
           file=sys.stderr)
-    baseline = metrics(labels, {test_name(f.path) for f in findings})
 
     for f in findings:
         f.context = build_context(root, f)
-    triager = make_triager(args.triage, args.model, args.effort)
+    triager = make_triager(args.provider, args.model, args.effort, args.base_url)
     t0 = time.time()
     triage_all(triager, findings, workers=args.workers)
-    kept = {test_name(f.path) for f in findings if not f.verdict.is_false_positive}
-    triaged = metrics(labels, kept)
+    survives = lambda f: not f.verdict.is_false_positive  # noqa: E731
+    scores = {}
+    for mode, cwe_match in (("cwe_matched", True), ("any_finding", False)):
+        scores[mode] = {
+            "semgrep_only": metrics(labels, flagged(findings, labels, cwe_match=cwe_match)),
+            "with_triage": metrics(labels, flagged(findings, labels, cwe_match=cwe_match,
+                                                   keep=survives)),
+        }
 
     usage = getattr(triager, "usage", None)
     result = {
-        "triager": triager.name, "effort": args.effort if args.triage == "claude" else None,
-        "test_cases": len(labels), "vulnerable": sum(r for _, r in labels.values()),
+        "triager": triager.name, "effort": args.effort,
+        "test_cases": len(labels), "vulnerable": sum(r for _, r, _ in labels.values()),
         "findings": len(findings), "configs": args.configs or DEFAULT_CONFIGS,
-        "semgrep_only": baseline, "with_triage": triaged,
+        "scores": scores,
         "verdicts": {v: sum(f.verdict.verdict == v for f in findings)
                      for v in ("true_positive", "uncertain", "false_positive")},
         "usage": usage, "triage_seconds": round(time.time() - t0, 1),
         "per_finding": [{"test": test_name(f.path), "real": labels[test_name(f.path)][1],
-                         "category": labels[test_name(f.path)][0], "rule": f.rule_id,
+                         "category": labels[test_name(f.path)][0],
+                         "test_cwe": labels[test_name(f.path)][2],
+                         "finding_cwes": sorted(finding_cwes(f)), "rule": f.rule_id,
                          "line": f.start_line, "verdict": f.verdict.verdict,
                          "confidence": f.verdict.confidence, "reasoning": f.verdict.reasoning}
                         for f in findings],
     }
     os.makedirs(args.out, exist_ok=True)
-    name = f"{args.triage}-{args.limit or 'all'}-{time.strftime('%Y%m%d-%H%M%S')}.json"
+    name = f"{args.provider}-{args.limit or 'all'}-{time.strftime('%Y%m%d-%H%M%S')}.json"
     with open(os.path.join(args.out, name), "w") as fh:
         json.dump(result, fh, indent=2)
 
-    print(f"\n{'':14}{'precision':>10}{'recall':>8}{'FPR':>7}{'score':>7}")
-    for label, m in (("semgrep only", baseline), (f"+ {triager.name}", triaged)):
-        print(f"{label:14}{m['precision']:>10.1%}{m['recall']:>8.1%}{m['fpr']:>7.1%}"
-              f"{m['owasp_score']:>7.3f}")
+    for mode, title in (("cwe_matched", "CWE-matched (OWASP scoring)"),
+                        ("any_finding", "any finding in the file")):
+        print(f"\n{title}\n{'':18}{'precision':>10}{'recall':>8}{'FPR':>7}{'TPR-FPR':>9}")
+        for label, key in (("semgrep only", "semgrep_only"), (f"+ {triager.name}", "with_triage")):
+            m = scores[mode][key]
+            print(f"{label:18}{m['precision']:>10.1%}{m['recall']:>8.1%}{m['fpr']:>7.1%}"
+                  f"{m['youden_j']:>9.3f}")
     if usage:
         print(f"\n{usage['requests']} requests, {usage['input_tokens']:,} input / "
               f"{usage['output_tokens']:,} output tokens")

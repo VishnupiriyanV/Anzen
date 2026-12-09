@@ -9,25 +9,51 @@
     "p/secrets",
     "p/owasp-top-ten"
   ],
-  "semgrep_only": {
-    "tp": 166,
-    "fp": 185,
-    "tn": 593,
-    "fn": 286,
-    "precision": 0.4729,
-    "recall": 0.3673,
-    "fpr": 0.2378,
-    "owasp_score": 0.1295
-  },
-  "with_triage": {
-    "tp": 166,
-    "fp": 185,
-    "tn": 593,
-    "fn": 286,
-    "precision": 0.4729,
-    "recall": 0.3673,
-    "fpr": 0.2378,
-    "owasp_score": 0.1295
+  "scores": {
+    "cwe_matched": {
+      "semgrep_only": {
+        "tp": 60,
+        "fp": 57,
+        "tn": 721,
+        "fn": 392,
+        "precision": 0.5128,
+        "recall": 0.1327,
+        "fpr": 0.0733,
+        "youden_j": 0.0595
+      },
+      "with_triage": {
+        "tp": 60,
+        "fp": 57,
+        "tn": 721,
+        "fn": 392,
+        "precision": 0.5128,
+        "recall": 0.1327,
+        "fpr": 0.0733,
+        "youden_j": 0.0595
+      }
+    },
+    "any_finding": {
+      "semgrep_only": {
+        "tp": 166,
+        "fp": 185,
+        "tn": 593,
+        "fn": 286,
+        "precision": 0.4729,
+        "recall": 0.3673,
+        "fpr": 0.2378,
+        "youden_j": 0.1295
+      },
+      "with_triage": {
+        "tp": 166,
+        "fp": 185,
+        "tn": 593,
+        "fn": 286,
+        "precision": 0.4729,
+        "recall": 0.3673,
+        "fpr": 0.2378,
+        "youden_j": 0.1295
+      }
+    }
   },
   "verdicts": {
     "true_positive": 0,
@@ -41,6 +67,10 @@
       "test": "BenchmarkTest00001",
       "real": true,
       "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -51,6 +81,10 @@
       "test": "BenchmarkTest00002",
       "real": true,
       "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -61,6 +95,10 @@
       "test": "BenchmarkTest00003",
       "real": true,
       "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -71,6 +109,10 @@
       "test": "BenchmarkTest00004",
       "real": false,
       "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -81,6 +123,10 @@
       "test": "BenchmarkTest00005",
       "real": false,
       "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -91,6 +137,10 @@
       "test": "BenchmarkTest00006",
       "real": false,
       "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -101,6 +151,10 @@
       "test": "BenchmarkTest00007",
       "real": false,
       "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -111,6 +165,10 @@
       "test": "BenchmarkTest00008",
       "real": true,
       "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -121,6 +179,10 @@
       "test": "BenchmarkTest00009",
       "real": false,
       "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -131,6 +193,10 @@
       "test": "BenchmarkTest00010",
       "real": false,
       "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -141,6 +207,10 @@
       "test": "BenchmarkTest00011",
       "real": false,
       "category": "sqli",
+      "test_cwe": "89",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -151,6 +221,10 @@
       "test": "BenchmarkTest00012",
       "real": false,
       "category": "sqli",
+      "test_cwe": "89",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -161,6 +235,10 @@
       "test": "BenchmarkTest00013",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -171,6 +249,10 @@
       "test": "BenchmarkTest00013",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 51,
       "verdict": "uncertain",
@@ -181,6 +263,10 @@
       "test": "BenchmarkTest00013",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 55,
       "verdict": "uncertain",
@@ -191,6 +277,10 @@
       "test": "BenchmarkTest00014",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -201,6 +291,10 @@
       "test": "BenchmarkTest00014",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 46,
       "verdict": "uncertain",
@@ -211,6 +305,10 @@
       "test": "BenchmarkTest00014",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 56,
       "verdict": "uncertain",
@@ -221,6 +319,10 @@
       "test": "BenchmarkTest00015",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -231,6 +333,10 @@
       "test": "BenchmarkTest00015",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 46,
       "verdict": "uncertain",
@@ -241,6 +347,10 @@
       "test": "BenchmarkTest00015",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 56,
       "verdict": "uncertain",
@@ -251,6 +361,10 @@
       "test": "BenchmarkTest00016",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -261,6 +375,10 @@
       "test": "BenchmarkTest00016",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 48,
       "verdict": "uncertain",
@@ -271,6 +389,10 @@
       "test": "BenchmarkTest00016",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 58,
       "verdict": "uncertain",
@@ -281,6 +403,10 @@
       "test": "BenchmarkTest00017",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -291,6 +417,10 @@
       "test": "BenchmarkTest00017",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -301,6 +431,10 @@
       "test": "BenchmarkTest00017",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 46,
       "verdict": "uncertain",
@@ -311,6 +445,10 @@
       "test": "BenchmarkTest00017",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 63,
       "verdict": "uncertain",
@@ -321,6 +459,10 @@
       "test": "BenchmarkTest00017",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 63,
       "verdict": "uncertain",
@@ -331,6 +473,10 @@
       "test": "BenchmarkTest00017",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 67,
       "verdict": "uncertain",
@@ -341,6 +487,10 @@
       "test": "BenchmarkTest00017",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 67,
       "verdict": "uncertain",
@@ -351,6 +501,10 @@
       "test": "BenchmarkTest00018",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -361,6 +515,10 @@
       "test": "BenchmarkTest00019",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -371,6 +529,10 @@
       "test": "BenchmarkTest00020",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -381,6 +543,10 @@
       "test": "BenchmarkTest00021",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -391,6 +557,10 @@
       "test": "BenchmarkTest00022",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -401,6 +571,10 @@
       "test": "BenchmarkTest00023",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -411,6 +585,10 @@
       "test": "BenchmarkTest00024",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -421,6 +599,10 @@
       "test": "BenchmarkTest00025",
       "real": true,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -431,6 +613,10 @@
       "test": "BenchmarkTest00026",
       "real": true,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -441,6 +627,10 @@
       "test": "BenchmarkTest00027",
       "real": true,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -451,6 +641,10 @@
       "test": "BenchmarkTest00028",
       "real": true,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -461,6 +655,10 @@
       "test": "BenchmarkTest00029",
       "real": true,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -471,6 +669,10 @@
       "test": "BenchmarkTest00030",
       "real": true,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -481,6 +683,10 @@
       "test": "BenchmarkTest00031",
       "real": true,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -491,6 +697,10 @@
       "test": "BenchmarkTest00032",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -501,6 +711,10 @@
       "test": "BenchmarkTest00033",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -511,6 +725,10 @@
       "test": "BenchmarkTest00034",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -521,6 +739,10 @@
       "test": "BenchmarkTest00035",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -531,6 +753,10 @@
       "test": "BenchmarkTest00036",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -541,6 +767,10 @@
       "test": "BenchmarkTest00037",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -551,6 +781,10 @@
       "test": "BenchmarkTest00038",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -561,6 +795,10 @@
       "test": "BenchmarkTest00039",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -571,6 +809,10 @@
       "test": "BenchmarkTest00040",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -581,6 +823,10 @@
       "test": "BenchmarkTest00041",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -591,6 +837,10 @@
       "test": "BenchmarkTest00042",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -601,6 +851,10 @@
       "test": "BenchmarkTest00043",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -611,6 +865,10 @@
       "test": "BenchmarkTest00044",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -621,6 +879,10 @@
       "test": "BenchmarkTest00045",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -631,6 +893,10 @@
       "test": "BenchmarkTest00046",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -641,6 +907,10 @@
       "test": "BenchmarkTest00047",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -651,6 +921,10 @@
       "test": "BenchmarkTest00048",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -661,6 +935,10 @@
       "test": "BenchmarkTest00049",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -671,6 +949,10 @@
       "test": "BenchmarkTest00050",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -681,6 +963,10 @@
       "test": "BenchmarkTest00051",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -691,6 +977,10 @@
       "test": "BenchmarkTest00052",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -701,6 +991,10 @@
       "test": "BenchmarkTest00053",
       "real": false,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -711,6 +1005,10 @@
       "test": "BenchmarkTest00054",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -721,6 +1019,10 @@
       "test": "BenchmarkTest00054",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 64,
       "verdict": "uncertain",
@@ -731,6 +1033,10 @@
       "test": "BenchmarkTest00055",
       "real": false,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -741,6 +1047,10 @@
       "test": "BenchmarkTest00056",
       "real": false,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -751,6 +1061,10 @@
       "test": "BenchmarkTest00057",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -761,6 +1075,10 @@
       "test": "BenchmarkTest00057",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 65,
       "verdict": "uncertain",
@@ -771,6 +1089,10 @@
       "test": "BenchmarkTest00058",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -781,6 +1103,10 @@
       "test": "BenchmarkTest00058",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 65,
       "verdict": "uncertain",
@@ -791,6 +1117,10 @@
       "test": "BenchmarkTest00059",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -801,6 +1131,10 @@
       "test": "BenchmarkTest00059",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 63,
       "verdict": "uncertain",
@@ -811,6 +1145,10 @@
       "test": "BenchmarkTest00060",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -821,6 +1159,10 @@
       "test": "BenchmarkTest00060",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 60,
       "verdict": "uncertain",
@@ -831,6 +1173,10 @@
       "test": "BenchmarkTest00061",
       "real": false,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -841,6 +1187,10 @@
       "test": "BenchmarkTest00062",
       "real": false,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -851,6 +1201,10 @@
       "test": "BenchmarkTest00063",
       "real": false,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -861,6 +1215,10 @@
       "test": "BenchmarkTest00064",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -871,6 +1229,10 @@
       "test": "BenchmarkTest00064",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 62,
       "verdict": "uncertain",
@@ -881,6 +1243,10 @@
       "test": "BenchmarkTest00065",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -891,6 +1257,10 @@
       "test": "BenchmarkTest00065",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 63,
       "verdict": "uncertain",
@@ -901,6 +1271,10 @@
       "test": "BenchmarkTest00066",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -911,6 +1285,10 @@
       "test": "BenchmarkTest00066",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 63,
       "verdict": "uncertain",
@@ -921,6 +1299,10 @@
       "test": "BenchmarkTest00067",
       "real": true,
       "category": "redirect",
+      "test_cwe": "601",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -931,6 +1313,10 @@
       "test": "BenchmarkTest00068",
       "real": true,
       "category": "redirect",
+      "test_cwe": "601",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -941,6 +1327,10 @@
       "test": "BenchmarkTest00069",
       "real": false,
       "category": "redirect",
+      "test_cwe": "601",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -951,6 +1341,10 @@
       "test": "BenchmarkTest00070",
       "real": false,
       "category": "trustbound",
+      "test_cwe": "501",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -961,6 +1355,10 @@
       "test": "BenchmarkTest00071",
       "real": false,
       "category": "trustbound",
+      "test_cwe": "501",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -971,6 +1369,10 @@
       "test": "BenchmarkTest00072",
       "real": true,
       "category": "trustbound",
+      "test_cwe": "501",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -981,6 +1383,10 @@
       "test": "BenchmarkTest00073",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -991,6 +1397,10 @@
       "test": "BenchmarkTest00073",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 53,
       "verdict": "uncertain",
@@ -1001,6 +1411,10 @@
       "test": "BenchmarkTest00074",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -1011,6 +1425,10 @@
       "test": "BenchmarkTest00074",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 51,
       "verdict": "uncertain",
@@ -1021,6 +1439,10 @@
       "test": "BenchmarkTest00075",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -1031,6 +1453,10 @@
       "test": "BenchmarkTest00075",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 53,
       "verdict": "uncertain",
@@ -1041,6 +1467,10 @@
       "test": "BenchmarkTest00076",
       "real": false,
       "category": "ldapi",
+      "test_cwe": "90",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -1051,6 +1481,10 @@
       "test": "BenchmarkTest00077",
       "real": false,
       "category": "ldapi",
+      "test_cwe": "90",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -1061,6 +1495,10 @@
       "test": "BenchmarkTest00078",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -1071,6 +1509,10 @@
       "test": "BenchmarkTest00078",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 53,
       "verdict": "uncertain",
@@ -1081,6 +1523,10 @@
       "test": "BenchmarkTest00078",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 53,
       "verdict": "uncertain",
@@ -1091,6 +1537,10 @@
       "test": "BenchmarkTest00079",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -1101,6 +1551,10 @@
       "test": "BenchmarkTest00080",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -1111,6 +1565,10 @@
       "test": "BenchmarkTest00081",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -1121,6 +1579,10 @@
       "test": "BenchmarkTest00101",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 49,
       "verdict": "uncertain",
@@ -1131,6 +1593,10 @@
       "test": "BenchmarkTest00101",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 53,
       "verdict": "uncertain",
@@ -1141,6 +1607,10 @@
       "test": "BenchmarkTest00140",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 56,
       "verdict": "uncertain",
@@ -1151,6 +1621,10 @@
       "test": "BenchmarkTest00141",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 57,
       "verdict": "uncertain",
@@ -1161,6 +1635,10 @@
       "test": "BenchmarkTest00142",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 58,
       "verdict": "uncertain",
@@ -1171,6 +1649,10 @@
       "test": "BenchmarkTest00143",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 54,
       "verdict": "uncertain",
@@ -1181,6 +1663,10 @@
       "test": "BenchmarkTest00156",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 43,
       "verdict": "uncertain",
@@ -1191,6 +1677,10 @@
       "test": "BenchmarkTest00157",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 49,
       "verdict": "uncertain",
@@ -1201,6 +1691,10 @@
       "test": "BenchmarkTest00158",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 55,
       "verdict": "uncertain",
@@ -1211,6 +1705,10 @@
       "test": "BenchmarkTest00159",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 45,
       "verdict": "uncertain",
@@ -1221,6 +1719,10 @@
       "test": "BenchmarkTest00160",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 49,
       "verdict": "uncertain",
@@ -1231,6 +1733,10 @@
       "test": "BenchmarkTest00161",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 40,
       "verdict": "uncertain",
@@ -1241,6 +1747,10 @@
       "test": "BenchmarkTest00162",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 55,
       "verdict": "uncertain",
@@ -1251,6 +1761,10 @@
       "test": "BenchmarkTest00163",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 47,
       "verdict": "uncertain",
@@ -1261,6 +1775,10 @@
       "test": "BenchmarkTest00164",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 47,
       "verdict": "uncertain",
@@ -1271,6 +1789,10 @@
       "test": "BenchmarkTest00164",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 47,
       "verdict": "uncertain",
@@ -1281,6 +1803,10 @@
       "test": "BenchmarkTest00166",
       "real": true,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
       "line": 53,
       "verdict": "uncertain",
@@ -1291,6 +1817,10 @@
       "test": "BenchmarkTest00167",
       "real": true,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.flask.security.injection.subprocess-injection.subprocess-injection",
       "line": 53,
       "verdict": "uncertain",
@@ -1301,6 +1831,10 @@
       "test": "BenchmarkTest00167",
       "real": true,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
       "line": 53,
       "verdict": "uncertain",
@@ -1311,6 +1845,10 @@
       "test": "BenchmarkTest00167",
       "real": true,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.dangerous-subprocess-use.dangerous-subprocess-use",
       "line": 53,
       "verdict": "uncertain",
@@ -1321,6 +1859,10 @@
       "test": "BenchmarkTest00168",
       "real": true,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.flask.security.injection.subprocess-injection.subprocess-injection",
       "line": 60,
       "verdict": "uncertain",
@@ -1331,6 +1873,10 @@
       "test": "BenchmarkTest00168",
       "real": true,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
       "line": 60,
       "verdict": "uncertain",
@@ -1341,6 +1887,10 @@
       "test": "BenchmarkTest00168",
       "real": true,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.dangerous-subprocess-use.dangerous-subprocess-use",
       "line": 60,
       "verdict": "uncertain",
@@ -1351,6 +1901,10 @@
       "test": "BenchmarkTest00193",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -1361,6 +1915,10 @@
       "test": "BenchmarkTest00193",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 49,
       "verdict": "uncertain",
@@ -1371,6 +1929,10 @@
       "test": "BenchmarkTest00194",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 44,
       "verdict": "uncertain",
@@ -1381,6 +1943,10 @@
       "test": "BenchmarkTest00194",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 48,
       "verdict": "uncertain",
@@ -1391,6 +1957,10 @@
       "test": "BenchmarkTest00195",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 46,
       "verdict": "uncertain",
@@ -1401,6 +1971,10 @@
       "test": "BenchmarkTest00195",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 50,
       "verdict": "uncertain",
@@ -1411,6 +1985,10 @@
       "test": "BenchmarkTest00196",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 50,
       "verdict": "uncertain",
@@ -1421,6 +1999,10 @@
       "test": "BenchmarkTest00196",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 54,
       "verdict": "uncertain",
@@ -1431,6 +2013,10 @@
       "test": "BenchmarkTest00197",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 42,
       "verdict": "uncertain",
@@ -1441,6 +2027,10 @@
       "test": "BenchmarkTest00197",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 46,
       "verdict": "uncertain",
@@ -1451,6 +2041,10 @@
       "test": "BenchmarkTest00198",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 41,
       "verdict": "uncertain",
@@ -1461,6 +2055,10 @@
       "test": "BenchmarkTest00198",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 45,
       "verdict": "uncertain",
@@ -1471,6 +2069,10 @@
       "test": "BenchmarkTest00199",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 39,
       "verdict": "uncertain",
@@ -1481,6 +2083,10 @@
       "test": "BenchmarkTest00199",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 43,
       "verdict": "uncertain",
@@ -1491,6 +2097,10 @@
       "test": "BenchmarkTest00200",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 41,
       "verdict": "uncertain",
@@ -1501,6 +2111,10 @@
       "test": "BenchmarkTest00200",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 45,
       "verdict": "uncertain",
@@ -1511,6 +2125,10 @@
       "test": "BenchmarkTest00201",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 42,
       "verdict": "uncertain",
@@ -1521,6 +2139,10 @@
       "test": "BenchmarkTest00201",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 46,
       "verdict": "uncertain",
@@ -1531,6 +2153,10 @@
       "test": "BenchmarkTest00202",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 41,
       "verdict": "uncertain",
@@ -1541,6 +2167,10 @@
       "test": "BenchmarkTest00202",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 45,
       "verdict": "uncertain",
@@ -1551,6 +2181,10 @@
       "test": "BenchmarkTest00203",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 50,
       "verdict": "uncertain",
@@ -1561,6 +2195,10 @@
       "test": "BenchmarkTest00203",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 60,
       "verdict": "uncertain",
@@ -1571,6 +2209,10 @@
       "test": "BenchmarkTest00204",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -1581,6 +2223,10 @@
       "test": "BenchmarkTest00204",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 46,
       "verdict": "uncertain",
@@ -1591,6 +2237,10 @@
       "test": "BenchmarkTest00205",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -1601,6 +2251,10 @@
       "test": "BenchmarkTest00205",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 46,
       "verdict": "uncertain",
@@ -1611,6 +2265,10 @@
       "test": "BenchmarkTest00206",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -1621,6 +2279,10 @@
       "test": "BenchmarkTest00206",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 46,
       "verdict": "uncertain",
@@ -1631,6 +2293,10 @@
       "test": "BenchmarkTest00248",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 60,
       "verdict": "uncertain",
@@ -1641,6 +2307,10 @@
       "test": "BenchmarkTest00249",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 57,
       "verdict": "uncertain",
@@ -1651,6 +2321,10 @@
       "test": "BenchmarkTest00250",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 60,
       "verdict": "uncertain",
@@ -1661,6 +2335,10 @@
       "test": "BenchmarkTest00251",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 59,
       "verdict": "uncertain",
@@ -1671,6 +2349,10 @@
       "test": "BenchmarkTest00263",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 50,
       "verdict": "uncertain",
@@ -1681,6 +2363,10 @@
       "test": "BenchmarkTest00264",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 44,
       "verdict": "uncertain",
@@ -1691,6 +2377,10 @@
       "test": "BenchmarkTest00269",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 44,
       "verdict": "uncertain",
@@ -1701,6 +2391,10 @@
       "test": "BenchmarkTest00269",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load",
       "line": 44,
       "verdict": "uncertain",
@@ -1711,6 +2405,10 @@
       "test": "BenchmarkTest00270",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 41,
       "verdict": "uncertain",
@@ -1721,6 +2419,10 @@
       "test": "BenchmarkTest00270",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load",
       "line": 41,
       "verdict": "uncertain",
@@ -1731,6 +2433,10 @@
       "test": "BenchmarkTest00288",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 46,
       "verdict": "uncertain",
@@ -1741,6 +2447,10 @@
       "test": "BenchmarkTest00288",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 50,
       "verdict": "uncertain",
@@ -1751,6 +2461,10 @@
       "test": "BenchmarkTest00289",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 43,
       "verdict": "uncertain",
@@ -1761,6 +2475,10 @@
       "test": "BenchmarkTest00289",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 47,
       "verdict": "uncertain",
@@ -1771,6 +2489,10 @@
       "test": "BenchmarkTest00290",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -1781,6 +2503,10 @@
       "test": "BenchmarkTest00290",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 55,
       "verdict": "uncertain",
@@ -1791,6 +2517,10 @@
       "test": "BenchmarkTest00291",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 47,
       "verdict": "uncertain",
@@ -1801,6 +2531,10 @@
       "test": "BenchmarkTest00291",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 48,
       "verdict": "uncertain",
@@ -1811,6 +2545,10 @@
       "test": "BenchmarkTest00292",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 47,
       "verdict": "uncertain",
@@ -1821,6 +2559,10 @@
       "test": "BenchmarkTest00292",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 48,
       "verdict": "uncertain",
@@ -1831,6 +2573,10 @@
       "test": "BenchmarkTest00293",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 42,
       "verdict": "uncertain",
@@ -1841,6 +2587,10 @@
       "test": "BenchmarkTest00293",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 43,
       "verdict": "uncertain",
@@ -1851,6 +2601,10 @@
       "test": "BenchmarkTest00294",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 44,
       "verdict": "uncertain",
@@ -1861,6 +2615,10 @@
       "test": "BenchmarkTest00294",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -1871,6 +2629,10 @@
       "test": "BenchmarkTest00319",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 56,
       "verdict": "uncertain",
@@ -1881,6 +2643,10 @@
       "test": "BenchmarkTest00326",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 62,
       "verdict": "uncertain",
@@ -1891,6 +2657,10 @@
       "test": "BenchmarkTest00327",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 62,
       "verdict": "uncertain",
@@ -1901,6 +2671,10 @@
       "test": "BenchmarkTest00328",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 55,
       "verdict": "uncertain",
@@ -1911,6 +2685,10 @@
       "test": "BenchmarkTest00329",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 60,
       "verdict": "uncertain",
@@ -1921,6 +2699,10 @@
       "test": "BenchmarkTest00336",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 60,
       "verdict": "uncertain",
@@ -1931,6 +2713,10 @@
       "test": "BenchmarkTest00337",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 60,
       "verdict": "uncertain",
@@ -1941,6 +2727,10 @@
       "test": "BenchmarkTest00342",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 48,
       "verdict": "uncertain",
@@ -1951,6 +2741,10 @@
       "test": "BenchmarkTest00343",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 44,
       "verdict": "uncertain",
@@ -1961,6 +2755,10 @@
       "test": "BenchmarkTest00344",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 43,
       "verdict": "uncertain",
@@ -1971,6 +2769,10 @@
       "test": "BenchmarkTest00345",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 53,
       "verdict": "uncertain",
@@ -1981,6 +2783,10 @@
       "test": "BenchmarkTest00346",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 48,
       "verdict": "uncertain",
@@ -1991,6 +2797,10 @@
       "test": "BenchmarkTest00347",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 47,
       "verdict": "uncertain",
@@ -2001,6 +2811,10 @@
       "test": "BenchmarkTest00349",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 53,
       "verdict": "uncertain",
@@ -2011,6 +2825,10 @@
       "test": "BenchmarkTest00349",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 53,
       "verdict": "uncertain",
@@ -2021,6 +2839,10 @@
       "test": "BenchmarkTest00350",
       "real": false,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
       "line": 58,
       "verdict": "uncertain",
@@ -2031,6 +2853,10 @@
       "test": "BenchmarkTest00368",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 47,
       "verdict": "uncertain",
@@ -2041,6 +2867,10 @@
       "test": "BenchmarkTest00368",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 51,
       "verdict": "uncertain",
@@ -2051,6 +2881,10 @@
       "test": "BenchmarkTest00369",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 47,
       "verdict": "uncertain",
@@ -2061,6 +2895,10 @@
       "test": "BenchmarkTest00369",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 51,
       "verdict": "uncertain",
@@ -2071,6 +2909,10 @@
       "test": "BenchmarkTest00370",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 42,
       "verdict": "uncertain",
@@ -2081,6 +2923,10 @@
       "test": "BenchmarkTest00370",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 46,
       "verdict": "uncertain",
@@ -2091,6 +2937,10 @@
       "test": "BenchmarkTest00371",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 42,
       "verdict": "uncertain",
@@ -2101,6 +2951,10 @@
       "test": "BenchmarkTest00371",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 52,
       "verdict": "uncertain",
@@ -2111,6 +2965,10 @@
       "test": "BenchmarkTest00409",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 60,
       "verdict": "uncertain",
@@ -2121,6 +2979,10 @@
       "test": "BenchmarkTest00412",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 61,
       "verdict": "uncertain",
@@ -2131,6 +2993,10 @@
       "test": "BenchmarkTest00415",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 62,
       "verdict": "uncertain",
@@ -2141,6 +3007,10 @@
       "test": "BenchmarkTest00416",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 59,
       "verdict": "uncertain",
@@ -2151,6 +3021,10 @@
       "test": "BenchmarkTest00422",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 43,
       "verdict": "uncertain",
@@ -2161,6 +3035,10 @@
       "test": "BenchmarkTest00423",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 53,
       "verdict": "uncertain",
@@ -2171,6 +3049,10 @@
       "test": "BenchmarkTest00424",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 47,
       "verdict": "uncertain",
@@ -2181,6 +3063,10 @@
       "test": "BenchmarkTest00425",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 43,
       "verdict": "uncertain",
@@ -2191,6 +3077,10 @@
       "test": "BenchmarkTest00426",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 57,
       "verdict": "uncertain",
@@ -2201,6 +3091,10 @@
       "test": "BenchmarkTest00431",
       "real": true,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
       "line": 51,
       "verdict": "uncertain",
@@ -2211,6 +3105,10 @@
       "test": "BenchmarkTest00432",
       "real": true,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
       "line": 53,
       "verdict": "uncertain",
@@ -2221,6 +3119,10 @@
       "test": "BenchmarkTest00433",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 46,
       "verdict": "uncertain",
@@ -2231,6 +3133,10 @@
       "test": "BenchmarkTest00433",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load",
       "line": 46,
       "verdict": "uncertain",
@@ -2241,6 +3147,10 @@
       "test": "BenchmarkTest00454",
       "real": true,
       "category": "sqli",
+      "test_cwe": "89",
+      "finding_cwes": [
+        "704"
+      ],
       "rule": "python.flask.security.injection.tainted-sql-string.tainted-sql-string",
       "line": 41,
       "verdict": "uncertain",
@@ -2251,6 +3161,10 @@
       "test": "BenchmarkTest00456",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -2261,6 +3175,10 @@
       "test": "BenchmarkTest00456",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 49,
       "verdict": "uncertain",
@@ -2271,6 +3189,10 @@
       "test": "BenchmarkTest00457",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 44,
       "verdict": "uncertain",
@@ -2281,6 +3203,10 @@
       "test": "BenchmarkTest00457",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 48,
       "verdict": "uncertain",
@@ -2291,6 +3217,10 @@
       "test": "BenchmarkTest00458",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 40,
       "verdict": "uncertain",
@@ -2301,6 +3231,10 @@
       "test": "BenchmarkTest00458",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 50,
       "verdict": "uncertain",
@@ -2311,6 +3245,10 @@
       "test": "BenchmarkTest00459",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 44,
       "verdict": "uncertain",
@@ -2321,6 +3259,10 @@
       "test": "BenchmarkTest00459",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -2331,6 +3273,10 @@
       "test": "BenchmarkTest00460",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 37,
       "verdict": "uncertain",
@@ -2341,6 +3287,10 @@
       "test": "BenchmarkTest00460",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 38,
       "verdict": "uncertain",
@@ -2351,6 +3301,10 @@
       "test": "BenchmarkTest00460",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 56,
       "verdict": "uncertain",
@@ -2361,6 +3315,10 @@
       "test": "BenchmarkTest00460",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 56,
       "verdict": "uncertain",
@@ -2371,6 +3329,10 @@
       "test": "BenchmarkTest00460",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 60,
       "verdict": "uncertain",
@@ -2381,6 +3343,10 @@
       "test": "BenchmarkTest00460",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 60,
       "verdict": "uncertain",
@@ -2391,6 +3357,10 @@
       "test": "BenchmarkTest00461",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 43,
       "verdict": "uncertain",
@@ -2401,6 +3371,10 @@
       "test": "BenchmarkTest00461",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 44,
       "verdict": "uncertain",
@@ -2411,6 +3385,10 @@
       "test": "BenchmarkTest00462",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 40,
       "verdict": "uncertain",
@@ -2421,6 +3399,10 @@
       "test": "BenchmarkTest00462",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 41,
       "verdict": "uncertain",
@@ -2431,6 +3413,10 @@
       "test": "BenchmarkTest00462",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 59,
       "verdict": "uncertain",
@@ -2441,6 +3427,10 @@
       "test": "BenchmarkTest00462",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 59,
       "verdict": "uncertain",
@@ -2451,6 +3441,10 @@
       "test": "BenchmarkTest00462",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 63,
       "verdict": "uncertain",
@@ -2461,6 +3455,10 @@
       "test": "BenchmarkTest00462",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 63,
       "verdict": "uncertain",
@@ -2471,6 +3469,10 @@
       "test": "BenchmarkTest00471",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "93"
+      ],
       "rule": "python.django.security.injection.request-data-write.request-data-write",
       "line": 31,
       "verdict": "uncertain",
@@ -2481,6 +3483,10 @@
       "test": "BenchmarkTest00472",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "93"
+      ],
       "rule": "python.django.security.injection.request-data-write.request-data-write",
       "line": 31,
       "verdict": "uncertain",
@@ -2491,6 +3497,10 @@
       "test": "BenchmarkTest00482",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 58,
       "verdict": "uncertain",
@@ -2501,6 +3511,10 @@
       "test": "BenchmarkTest00489",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 54,
       "verdict": "uncertain",
@@ -2511,6 +3525,10 @@
       "test": "BenchmarkTest00494",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 57,
       "verdict": "uncertain",
@@ -2521,6 +3539,10 @@
       "test": "BenchmarkTest00503",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 40,
       "verdict": "uncertain",
@@ -2531,6 +3553,10 @@
       "test": "BenchmarkTest00504",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 47,
       "verdict": "uncertain",
@@ -2541,6 +3567,10 @@
       "test": "BenchmarkTest00507",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.django.security.audit.avoid-insecure-deserialization.avoid-insecure-deserialization",
       "line": 55,
       "verdict": "uncertain",
@@ -2551,6 +3581,10 @@
       "test": "BenchmarkTest00507",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 55,
       "verdict": "uncertain",
@@ -2561,6 +3595,10 @@
       "test": "BenchmarkTest00507",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 55,
       "verdict": "uncertain",
@@ -2571,6 +3609,10 @@
       "test": "BenchmarkTest00508",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.django.security.audit.avoid-insecure-deserialization.avoid-insecure-deserialization",
       "line": 55,
       "verdict": "uncertain",
@@ -2581,6 +3623,10 @@
       "test": "BenchmarkTest00508",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 55,
       "verdict": "uncertain",
@@ -2591,6 +3637,10 @@
       "test": "BenchmarkTest00508",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 55,
       "verdict": "uncertain",
@@ -2601,6 +3651,10 @@
       "test": "BenchmarkTest00509",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 50,
       "verdict": "uncertain",
@@ -2611,6 +3665,10 @@
       "test": "BenchmarkTest00509",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 50,
       "verdict": "uncertain",
@@ -2621,6 +3679,10 @@
       "test": "BenchmarkTest00510",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.django.security.audit.avoid-insecure-deserialization.avoid-insecure-deserialization",
       "line": 46,
       "verdict": "uncertain",
@@ -2631,6 +3693,10 @@
       "test": "BenchmarkTest00510",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 46,
       "verdict": "uncertain",
@@ -2641,6 +3707,10 @@
       "test": "BenchmarkTest00510",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 46,
       "verdict": "uncertain",
@@ -2651,6 +3721,10 @@
       "test": "BenchmarkTest00512",
       "real": false,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
       "line": 56,
       "verdict": "uncertain",
@@ -2661,6 +3735,10 @@
       "test": "BenchmarkTest00513",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.django.security.audit.avoid-insecure-deserialization.avoid-insecure-deserialization",
       "line": 45,
       "verdict": "uncertain",
@@ -2671,6 +3749,10 @@
       "test": "BenchmarkTest00513",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 45,
       "verdict": "uncertain",
@@ -2681,6 +3763,10 @@
       "test": "BenchmarkTest00513",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load",
       "line": 45,
       "verdict": "uncertain",
@@ -2691,6 +3777,10 @@
       "test": "BenchmarkTest00534",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 44,
       "verdict": "uncertain",
@@ -2701,6 +3791,10 @@
       "test": "BenchmarkTest00534",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 48,
       "verdict": "uncertain",
@@ -2711,6 +3805,10 @@
       "test": "BenchmarkTest00535",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 51,
       "verdict": "uncertain",
@@ -2721,6 +3819,10 @@
       "test": "BenchmarkTest00535",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 55,
       "verdict": "uncertain",
@@ -2731,6 +3833,10 @@
       "test": "BenchmarkTest00536",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 42,
       "verdict": "uncertain",
@@ -2741,6 +3847,10 @@
       "test": "BenchmarkTest00536",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 46,
       "verdict": "uncertain",
@@ -2751,6 +3861,10 @@
       "test": "BenchmarkTest00537",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 42,
       "verdict": "uncertain",
@@ -2761,6 +3875,10 @@
       "test": "BenchmarkTest00537",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 46,
       "verdict": "uncertain",
@@ -2771,6 +3889,10 @@
       "test": "BenchmarkTest00538",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -2781,6 +3903,10 @@
       "test": "BenchmarkTest00538",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 46,
       "verdict": "uncertain",
@@ -2791,6 +3917,10 @@
       "test": "BenchmarkTest00539",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 42,
       "verdict": "uncertain",
@@ -2801,6 +3931,10 @@
       "test": "BenchmarkTest00539",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 43,
       "verdict": "uncertain",
@@ -2811,6 +3945,10 @@
       "test": "BenchmarkTest00540",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 50,
       "verdict": "uncertain",
@@ -2821,6 +3959,10 @@
       "test": "BenchmarkTest00540",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 51,
       "verdict": "uncertain",
@@ -2831,6 +3973,10 @@
       "test": "BenchmarkTest00541",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 42,
       "verdict": "uncertain",
@@ -2841,6 +3987,10 @@
       "test": "BenchmarkTest00541",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 43,
       "verdict": "uncertain",
@@ -2851,6 +4001,10 @@
       "test": "BenchmarkTest00541",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 61,
       "verdict": "uncertain",
@@ -2861,6 +4015,10 @@
       "test": "BenchmarkTest00541",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 61,
       "verdict": "uncertain",
@@ -2871,6 +4029,10 @@
       "test": "BenchmarkTest00541",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 65,
       "verdict": "uncertain",
@@ -2881,6 +4043,10 @@
       "test": "BenchmarkTest00541",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 65,
       "verdict": "uncertain",
@@ -2891,6 +4057,10 @@
       "test": "BenchmarkTest00580",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 56,
       "verdict": "uncertain",
@@ -2901,6 +4071,10 @@
       "test": "BenchmarkTest00585",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 56,
       "verdict": "uncertain",
@@ -2911,6 +4085,10 @@
       "test": "BenchmarkTest00586",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 59,
       "verdict": "uncertain",
@@ -2921,6 +4099,10 @@
       "test": "BenchmarkTest00592",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 62,
       "verdict": "uncertain",
@@ -2931,6 +4113,10 @@
       "test": "BenchmarkTest00593",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 60,
       "verdict": "uncertain",
@@ -2941,6 +4127,10 @@
       "test": "BenchmarkTest00594",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 61,
       "verdict": "uncertain",
@@ -2951,6 +4141,10 @@
       "test": "BenchmarkTest00595",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 64,
       "verdict": "uncertain",
@@ -2961,6 +4155,10 @@
       "test": "BenchmarkTest00599",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 47,
       "verdict": "uncertain",
@@ -2971,6 +4169,10 @@
       "test": "BenchmarkTest00600",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 51,
       "verdict": "uncertain",
@@ -2981,6 +4183,10 @@
       "test": "BenchmarkTest00601",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 43,
       "verdict": "uncertain",
@@ -2991,6 +4197,10 @@
       "test": "BenchmarkTest00602",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 47,
       "verdict": "uncertain",
@@ -3001,6 +4211,10 @@
       "test": "BenchmarkTest00603",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 53,
       "verdict": "uncertain",
@@ -3011,6 +4225,10 @@
       "test": "BenchmarkTest00605",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 47,
       "verdict": "uncertain",
@@ -3021,6 +4239,10 @@
       "test": "BenchmarkTest00605",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 47,
       "verdict": "uncertain",
@@ -3031,6 +4253,10 @@
       "test": "BenchmarkTest00606",
       "real": true,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
       "line": 51,
       "verdict": "uncertain",
@@ -3041,6 +4267,10 @@
       "test": "BenchmarkTest00607",
       "real": true,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
       "line": 54,
       "verdict": "uncertain",
@@ -3051,6 +4281,10 @@
       "test": "BenchmarkTest00608",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 53,
       "verdict": "uncertain",
@@ -3061,6 +4295,10 @@
       "test": "BenchmarkTest00608",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load",
       "line": 53,
       "verdict": "uncertain",
@@ -3071,6 +4309,10 @@
       "test": "BenchmarkTest00641",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 59,
       "verdict": "uncertain",
@@ -3081,6 +4323,10 @@
       "test": "BenchmarkTest00646",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 65,
       "verdict": "uncertain",
@@ -3091,6 +4337,10 @@
       "test": "BenchmarkTest00647",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 61,
       "verdict": "uncertain",
@@ -3101,6 +4351,10 @@
       "test": "BenchmarkTest00650",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 73,
       "verdict": "uncertain",
@@ -3111,6 +4365,10 @@
       "test": "BenchmarkTest00651",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 68,
       "verdict": "uncertain",
@@ -3121,6 +4379,10 @@
       "test": "BenchmarkTest00652",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 64,
       "verdict": "uncertain",
@@ -3131,6 +4393,10 @@
       "test": "BenchmarkTest00653",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 64,
       "verdict": "uncertain",
@@ -3141,6 +4407,10 @@
       "test": "BenchmarkTest00657",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 53,
       "verdict": "uncertain",
@@ -3151,6 +4421,10 @@
       "test": "BenchmarkTest00657",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 53,
       "verdict": "uncertain",
@@ -3161,6 +4435,10 @@
       "test": "BenchmarkTest00658",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 53,
       "verdict": "uncertain",
@@ -3171,6 +4449,10 @@
       "test": "BenchmarkTest00658",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load",
       "line": 53,
       "verdict": "uncertain",
@@ -3181,6 +4463,10 @@
       "test": "BenchmarkTest00674",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -3191,6 +4477,10 @@
       "test": "BenchmarkTest00674",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 49,
       "verdict": "uncertain",
@@ -3201,6 +4491,10 @@
       "test": "BenchmarkTest00675",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 40,
       "verdict": "uncertain",
@@ -3211,6 +4505,10 @@
       "test": "BenchmarkTest00675",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 44,
       "verdict": "uncertain",
@@ -3221,6 +4519,10 @@
       "test": "BenchmarkTest00676",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -3231,6 +4533,10 @@
       "test": "BenchmarkTest00676",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 49,
       "verdict": "uncertain",
@@ -3241,6 +4547,10 @@
       "test": "BenchmarkTest00677",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 41,
       "verdict": "uncertain",
@@ -3251,6 +4561,10 @@
       "test": "BenchmarkTest00677",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 45,
       "verdict": "uncertain",
@@ -3261,6 +4575,10 @@
       "test": "BenchmarkTest00678",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 39,
       "verdict": "uncertain",
@@ -3271,6 +4589,10 @@
       "test": "BenchmarkTest00678",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 40,
       "verdict": "uncertain",
@@ -3281,6 +4603,10 @@
       "test": "BenchmarkTest00678",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 57,
       "verdict": "uncertain",
@@ -3291,6 +4617,10 @@
       "test": "BenchmarkTest00678",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 57,
       "verdict": "uncertain",
@@ -3301,6 +4631,10 @@
       "test": "BenchmarkTest00678",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 61,
       "verdict": "uncertain",
@@ -3311,6 +4645,10 @@
       "test": "BenchmarkTest00678",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 61,
       "verdict": "uncertain",
@@ -3321,6 +4659,10 @@
       "test": "BenchmarkTest00679",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 44,
       "verdict": "uncertain",
@@ -3331,6 +4673,10 @@
       "test": "BenchmarkTest00679",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -3341,6 +4687,10 @@
       "test": "BenchmarkTest00707",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 58,
       "verdict": "uncertain",
@@ -3351,6 +4701,10 @@
       "test": "BenchmarkTest00708",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 63,
       "verdict": "uncertain",
@@ -3361,6 +4715,10 @@
       "test": "BenchmarkTest00709",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 58,
       "verdict": "uncertain",
@@ -3371,6 +4729,10 @@
       "test": "BenchmarkTest00713",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 58,
       "verdict": "uncertain",
@@ -3381,6 +4743,10 @@
       "test": "BenchmarkTest00714",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 54,
       "verdict": "uncertain",
@@ -3391,6 +4757,10 @@
       "test": "BenchmarkTest00715",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 59,
       "verdict": "uncertain",
@@ -3401,6 +4771,10 @@
       "test": "BenchmarkTest00716",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 58,
       "verdict": "uncertain",
@@ -3411,6 +4785,10 @@
       "test": "BenchmarkTest00718",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 62,
       "verdict": "uncertain",
@@ -3421,6 +4799,10 @@
       "test": "BenchmarkTest00719",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 62,
       "verdict": "uncertain",
@@ -3431,6 +4813,10 @@
       "test": "BenchmarkTest00720",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 56,
       "verdict": "uncertain",
@@ -3441,6 +4827,10 @@
       "test": "BenchmarkTest00721",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 57,
       "verdict": "uncertain",
@@ -3451,6 +4841,10 @@
       "test": "BenchmarkTest00728",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 49,
       "verdict": "uncertain",
@@ -3461,6 +4855,10 @@
       "test": "BenchmarkTest00729",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 41,
       "verdict": "uncertain",
@@ -3471,6 +4869,10 @@
       "test": "BenchmarkTest00730",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 48,
       "verdict": "uncertain",
@@ -3481,6 +4883,10 @@
       "test": "BenchmarkTest00734",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.django.security.audit.avoid-insecure-deserialization.avoid-insecure-deserialization",
       "line": 46,
       "verdict": "uncertain",
@@ -3491,6 +4897,10 @@
       "test": "BenchmarkTest00734",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 46,
       "verdict": "uncertain",
@@ -3501,6 +4911,10 @@
       "test": "BenchmarkTest00734",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 46,
       "verdict": "uncertain",
@@ -3511,6 +4925,10 @@
       "test": "BenchmarkTest00735",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.django.security.audit.avoid-insecure-deserialization.avoid-insecure-deserialization",
       "line": 46,
       "verdict": "uncertain",
@@ -3521,6 +4939,10 @@
       "test": "BenchmarkTest00735",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 46,
       "verdict": "uncertain",
@@ -3531,6 +4953,10 @@
       "test": "BenchmarkTest00735",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 46,
       "verdict": "uncertain",
@@ -3541,6 +4967,10 @@
       "test": "BenchmarkTest00736",
       "real": false,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
       "line": 55,
       "verdict": "uncertain",
@@ -3551,6 +4981,10 @@
       "test": "BenchmarkTest00756",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 46,
       "verdict": "uncertain",
@@ -3561,6 +4995,10 @@
       "test": "BenchmarkTest00756",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 50,
       "verdict": "uncertain",
@@ -3571,6 +5009,10 @@
       "test": "BenchmarkTest00757",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 43,
       "verdict": "uncertain",
@@ -3581,6 +5023,10 @@
       "test": "BenchmarkTest00757",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 47,
       "verdict": "uncertain",
@@ -3591,6 +5037,10 @@
       "test": "BenchmarkTest00758",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 39,
       "verdict": "uncertain",
@@ -3601,6 +5051,10 @@
       "test": "BenchmarkTest00758",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 49,
       "verdict": "uncertain",
@@ -3611,6 +5065,10 @@
       "test": "BenchmarkTest00759",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -3621,6 +5079,10 @@
       "test": "BenchmarkTest00759",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 46,
       "verdict": "uncertain",
@@ -3631,6 +5093,10 @@
       "test": "BenchmarkTest00805",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 57,
       "verdict": "uncertain",
@@ -3641,6 +5107,10 @@
       "test": "BenchmarkTest00806",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 59,
       "verdict": "uncertain",
@@ -3651,6 +5121,10 @@
       "test": "BenchmarkTest00808",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 58,
       "verdict": "uncertain",
@@ -3661,6 +5135,10 @@
       "test": "BenchmarkTest00809",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 58,
       "verdict": "uncertain",
@@ -3671,6 +5149,10 @@
       "test": "BenchmarkTest00810",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 60,
       "verdict": "uncertain",
@@ -3681,6 +5163,10 @@
       "test": "BenchmarkTest00811",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 58,
       "verdict": "uncertain",
@@ -3691,6 +5177,10 @@
       "test": "BenchmarkTest00812",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 56,
       "verdict": "uncertain",
@@ -3701,6 +5191,10 @@
       "test": "BenchmarkTest00813",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 58,
       "verdict": "uncertain",
@@ -3711,6 +5205,10 @@
       "test": "BenchmarkTest00818",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 48,
       "verdict": "uncertain",
@@ -3721,6 +5219,10 @@
       "test": "BenchmarkTest00819",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 39,
       "verdict": "uncertain",
@@ -3731,6 +5233,10 @@
       "test": "BenchmarkTest00820",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 41,
       "verdict": "uncertain",
@@ -3741,6 +5247,10 @@
       "test": "BenchmarkTest00821",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 49,
       "verdict": "uncertain",
@@ -3751,6 +5261,10 @@
       "test": "BenchmarkTest00822",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 47,
       "verdict": "uncertain",
@@ -3761,6 +5275,10 @@
       "test": "BenchmarkTest00825",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 47,
       "verdict": "uncertain",
@@ -3771,6 +5289,10 @@
       "test": "BenchmarkTest00825",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 47,
       "verdict": "uncertain",
@@ -3781,6 +5303,10 @@
       "test": "BenchmarkTest00826",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 52,
       "verdict": "uncertain",
@@ -3791,6 +5317,10 @@
       "test": "BenchmarkTest00826",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 52,
       "verdict": "uncertain",
@@ -3801,6 +5331,10 @@
       "test": "BenchmarkTest00827",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 43,
       "verdict": "uncertain",
@@ -3811,6 +5345,10 @@
       "test": "BenchmarkTest00827",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load",
       "line": 43,
       "verdict": "uncertain",
@@ -3821,6 +5359,10 @@
       "test": "BenchmarkTest00843",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 48,
       "verdict": "uncertain",
@@ -3831,6 +5373,10 @@
       "test": "BenchmarkTest00843",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 52,
       "verdict": "uncertain",
@@ -3841,6 +5387,10 @@
       "test": "BenchmarkTest00844",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 44,
       "verdict": "uncertain",
@@ -3851,6 +5401,10 @@
       "test": "BenchmarkTest00844",
       "real": true,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 48,
       "verdict": "uncertain",
@@ -3861,6 +5415,10 @@
       "test": "BenchmarkTest00845",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 48,
       "verdict": "uncertain",
@@ -3871,6 +5429,10 @@
       "test": "BenchmarkTest00845",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 52,
       "verdict": "uncertain",
@@ -3881,6 +5443,10 @@
       "test": "BenchmarkTest00846",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 52,
       "verdict": "uncertain",
@@ -3891,6 +5457,10 @@
       "test": "BenchmarkTest00846",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 56,
       "verdict": "uncertain",
@@ -3901,6 +5471,10 @@
       "test": "BenchmarkTest00847",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 52,
       "verdict": "uncertain",
@@ -3911,6 +5485,10 @@
       "test": "BenchmarkTest00847",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 56,
       "verdict": "uncertain",
@@ -3921,6 +5499,10 @@
       "test": "BenchmarkTest00848",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 46,
       "verdict": "uncertain",
@@ -3931,6 +5513,10 @@
       "test": "BenchmarkTest00848",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 56,
       "verdict": "uncertain",
@@ -3941,6 +5527,10 @@
       "test": "BenchmarkTest00849",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 43,
       "verdict": "uncertain",
@@ -3951,6 +5541,10 @@
       "test": "BenchmarkTest00849",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 53,
       "verdict": "uncertain",
@@ -3961,6 +5555,10 @@
       "test": "BenchmarkTest00850",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 47,
       "verdict": "uncertain",
@@ -3971,6 +5569,10 @@
       "test": "BenchmarkTest00850",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 48,
       "verdict": "uncertain",
@@ -3981,6 +5583,10 @@
       "test": "BenchmarkTest00851",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 51,
       "verdict": "uncertain",
@@ -3991,6 +5597,10 @@
       "test": "BenchmarkTest00851",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 52,
       "verdict": "uncertain",
@@ -4001,6 +5611,10 @@
       "test": "BenchmarkTest00873",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 59,
       "verdict": "uncertain",
@@ -4011,6 +5625,10 @@
       "test": "BenchmarkTest00874",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 57,
       "verdict": "uncertain",
@@ -4021,6 +5639,10 @@
       "test": "BenchmarkTest00877",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 58,
       "verdict": "uncertain",
@@ -4031,6 +5653,10 @@
       "test": "BenchmarkTest00885",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 60,
       "verdict": "uncertain",
@@ -4041,6 +5667,10 @@
       "test": "BenchmarkTest00886",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 60,
       "verdict": "uncertain",
@@ -4051,6 +5681,10 @@
       "test": "BenchmarkTest00890",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 41,
       "verdict": "uncertain",
@@ -4061,6 +5695,10 @@
       "test": "BenchmarkTest00891",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 48,
       "verdict": "uncertain",
@@ -4071,6 +5709,10 @@
       "test": "BenchmarkTest00892",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 51,
       "verdict": "uncertain",
@@ -4081,6 +5723,10 @@
       "test": "BenchmarkTest00893",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 54,
       "verdict": "uncertain",
@@ -4091,6 +5737,10 @@
       "test": "BenchmarkTest00894",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 43,
       "verdict": "uncertain",
@@ -4101,6 +5751,10 @@
       "test": "BenchmarkTest00898",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 49,
       "verdict": "uncertain",
@@ -4111,6 +5765,10 @@
       "test": "BenchmarkTest00898",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 49,
       "verdict": "uncertain",
@@ -4121,6 +5779,10 @@
       "test": "BenchmarkTest00900",
       "real": false,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
       "line": 59,
       "verdict": "uncertain",
@@ -4131,6 +5793,10 @@
       "test": "BenchmarkTest00927",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 47,
       "verdict": "uncertain",
@@ -4141,6 +5807,10 @@
       "test": "BenchmarkTest00927",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 51,
       "verdict": "uncertain",
@@ -4151,6 +5821,10 @@
       "test": "BenchmarkTest00928",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 58,
       "verdict": "uncertain",
@@ -4161,6 +5835,10 @@
       "test": "BenchmarkTest00928",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 68,
       "verdict": "uncertain",
@@ -4171,6 +5849,10 @@
       "test": "BenchmarkTest00929",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 58,
       "verdict": "uncertain",
@@ -4181,6 +5863,10 @@
       "test": "BenchmarkTest00929",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 68,
       "verdict": "uncertain",
@@ -4191,6 +5877,10 @@
       "test": "BenchmarkTest00930",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 48,
       "verdict": "uncertain",
@@ -4201,6 +5891,10 @@
       "test": "BenchmarkTest00930",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 49,
       "verdict": "uncertain",
@@ -4211,6 +5905,10 @@
       "test": "BenchmarkTest00931",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 57,
       "verdict": "uncertain",
@@ -4221,6 +5919,10 @@
       "test": "BenchmarkTest00931",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 58,
       "verdict": "uncertain",
@@ -4231,6 +5933,10 @@
       "test": "BenchmarkTest00973",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 61,
       "verdict": "uncertain",
@@ -4241,6 +5947,10 @@
       "test": "BenchmarkTest00974",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 62,
       "verdict": "uncertain",
@@ -4251,6 +5961,10 @@
       "test": "BenchmarkTest00977",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 66,
       "verdict": "uncertain",
@@ -4261,6 +5975,10 @@
       "test": "BenchmarkTest00978",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 64,
       "verdict": "uncertain",
@@ -4271,6 +5989,10 @@
       "test": "BenchmarkTest00980",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 66,
       "verdict": "uncertain",
@@ -4281,6 +6003,10 @@
       "test": "BenchmarkTest00981",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 71,
       "verdict": "uncertain",
@@ -4291,6 +6017,10 @@
       "test": "BenchmarkTest00986",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 54,
       "verdict": "uncertain",
@@ -4301,6 +6031,10 @@
       "test": "BenchmarkTest00987",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 60,
       "verdict": "uncertain",
@@ -4311,6 +6045,10 @@
       "test": "BenchmarkTest00988",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 64,
       "verdict": "uncertain",
@@ -4321,6 +6059,10 @@
       "test": "BenchmarkTest00989",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 56,
       "verdict": "uncertain",
@@ -4331,6 +6073,10 @@
       "test": "BenchmarkTest00992",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 55,
       "verdict": "uncertain",
@@ -4341,6 +6087,10 @@
       "test": "BenchmarkTest00992",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 55,
       "verdict": "uncertain",
@@ -4351,6 +6101,10 @@
       "test": "BenchmarkTest00993",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 57,
       "verdict": "uncertain",
@@ -4361,6 +6115,10 @@
       "test": "BenchmarkTest00993",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 57,
       "verdict": "uncertain",
@@ -4371,6 +6129,10 @@
       "test": "BenchmarkTest00994",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 53,
       "verdict": "uncertain",
@@ -4381,6 +6143,10 @@
       "test": "BenchmarkTest00994",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load",
       "line": 53,
       "verdict": "uncertain",
@@ -4391,6 +6157,10 @@
       "test": "BenchmarkTest00995",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 51,
       "verdict": "uncertain",
@@ -4401,6 +6171,10 @@
       "test": "BenchmarkTest00995",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load",
       "line": 51,
       "verdict": "uncertain",
@@ -4411,6 +6185,10 @@
       "test": "BenchmarkTest01022",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 43,
       "verdict": "uncertain",
@@ -4421,6 +6199,10 @@
       "test": "BenchmarkTest01022",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 47,
       "verdict": "uncertain",
@@ -4431,6 +6213,10 @@
       "test": "BenchmarkTest01023",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 50,
       "verdict": "uncertain",
@@ -4441,6 +6227,10 @@
       "test": "BenchmarkTest01023",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 54,
       "verdict": "uncertain",
@@ -4451,6 +6241,10 @@
       "test": "BenchmarkTest01024",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 44,
       "verdict": "uncertain",
@@ -4461,6 +6255,10 @@
       "test": "BenchmarkTest01024",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 45,
       "verdict": "uncertain",
@@ -4471,6 +6269,10 @@
       "test": "BenchmarkTest01025",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 42,
       "verdict": "uncertain",
@@ -4481,6 +6283,10 @@
       "test": "BenchmarkTest01025",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 43,
       "verdict": "uncertain",
@@ -4491,6 +6297,10 @@
       "test": "BenchmarkTest01025",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 61,
       "verdict": "uncertain",
@@ -4501,6 +6311,10 @@
       "test": "BenchmarkTest01025",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 61,
       "verdict": "uncertain",
@@ -4511,6 +6325,10 @@
       "test": "BenchmarkTest01025",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 65,
       "verdict": "uncertain",
@@ -4521,6 +6339,10 @@
       "test": "BenchmarkTest01025",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 65,
       "verdict": "uncertain",
@@ -4531,6 +6353,10 @@
       "test": "BenchmarkTest01070",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 60,
       "verdict": "uncertain",
@@ -4541,6 +6367,10 @@
       "test": "BenchmarkTest01077",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 55,
       "verdict": "uncertain",
@@ -4551,6 +6381,10 @@
       "test": "BenchmarkTest01085",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 60,
       "verdict": "uncertain",
@@ -4561,6 +6395,10 @@
       "test": "BenchmarkTest01086",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 63,
       "verdict": "uncertain",
@@ -4571,6 +6409,10 @@
       "test": "BenchmarkTest01087",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 58,
       "verdict": "uncertain",
@@ -4581,6 +6423,10 @@
       "test": "BenchmarkTest01088",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 57,
       "verdict": "uncertain",
@@ -4591,6 +6437,10 @@
       "test": "BenchmarkTest01089",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 60,
       "verdict": "uncertain",
@@ -4601,6 +6451,10 @@
       "test": "BenchmarkTest01090",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 62,
       "verdict": "uncertain",
@@ -4611,6 +6465,10 @@
       "test": "BenchmarkTest01096",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 47,
       "verdict": "uncertain",
@@ -4621,6 +6479,10 @@
       "test": "BenchmarkTest01096",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 47,
       "verdict": "uncertain",
@@ -4631,6 +6493,10 @@
       "test": "BenchmarkTest01097",
       "real": false,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
       "line": 55,
       "verdict": "uncertain",
@@ -4641,6 +6507,10 @@
       "test": "BenchmarkTest01098",
       "real": false,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
       "line": 53,
       "verdict": "uncertain",
@@ -4651,6 +6521,10 @@
       "test": "BenchmarkTest01099",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 47,
       "verdict": "uncertain",
@@ -4661,6 +6535,10 @@
       "test": "BenchmarkTest01099",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.avoid-pyyaml-load.avoid-pyyaml-load",
       "line": 47,
       "verdict": "uncertain",
@@ -4671,6 +6549,10 @@
       "test": "BenchmarkTest01116",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 49,
       "verdict": "uncertain",
@@ -4681,6 +6563,10 @@
       "test": "BenchmarkTest01116",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 53,
       "verdict": "uncertain",
@@ -4691,6 +6577,10 @@
       "test": "BenchmarkTest01117",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 44,
       "verdict": "uncertain",
@@ -4701,6 +6591,10 @@
       "test": "BenchmarkTest01117",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 48,
       "verdict": "uncertain",
@@ -4711,6 +6605,10 @@
       "test": "BenchmarkTest01118",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 42,
       "verdict": "uncertain",
@@ -4721,6 +6619,10 @@
       "test": "BenchmarkTest01118",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 46,
       "verdict": "uncertain",
@@ -4731,6 +6633,10 @@
       "test": "BenchmarkTest01119",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 38,
       "verdict": "uncertain",
@@ -4741,6 +6647,10 @@
       "test": "BenchmarkTest01119",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 48,
       "verdict": "uncertain",
@@ -4751,6 +6661,10 @@
       "test": "BenchmarkTest01120",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 44,
       "verdict": "uncertain",
@@ -4761,6 +6675,10 @@
       "test": "BenchmarkTest01120",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 54,
       "verdict": "uncertain",
@@ -4771,6 +6689,10 @@
       "test": "BenchmarkTest01121",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 40,
       "verdict": "uncertain",
@@ -4781,6 +6703,10 @@
       "test": "BenchmarkTest01121",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 50,
       "verdict": "uncertain",
@@ -4791,6 +6717,10 @@
       "test": "BenchmarkTest01122",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 48,
       "verdict": "uncertain",
@@ -4801,6 +6731,10 @@
       "test": "BenchmarkTest01122",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 49,
       "verdict": "uncertain",
@@ -4811,6 +6745,10 @@
       "test": "BenchmarkTest01145",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 53,
       "verdict": "uncertain",
@@ -4821,6 +6759,10 @@
       "test": "BenchmarkTest01147",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 52,
       "verdict": "uncertain",
@@ -4831,6 +6773,10 @@
       "test": "BenchmarkTest01148",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 54,
       "verdict": "uncertain",
@@ -4841,6 +6787,10 @@
       "test": "BenchmarkTest01149",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 63,
       "verdict": "uncertain",
@@ -4851,6 +6801,10 @@
       "test": "BenchmarkTest01164",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 42,
       "verdict": "uncertain",
@@ -4861,6 +6815,10 @@
       "test": "BenchmarkTest01165",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.eval-detected.eval-detected",
       "line": 55,
       "verdict": "uncertain",
@@ -4871,6 +6829,10 @@
       "test": "BenchmarkTest01166",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 46,
       "verdict": "uncertain",
@@ -4881,6 +6843,10 @@
       "test": "BenchmarkTest01167",
       "real": false,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 47,
       "verdict": "uncertain",
@@ -4891,6 +6857,10 @@
       "test": "BenchmarkTest01172",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 46,
       "verdict": "uncertain",
@@ -4901,6 +6871,10 @@
       "test": "BenchmarkTest01172",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 46,
       "verdict": "uncertain",
@@ -4911,6 +6885,10 @@
       "test": "BenchmarkTest01173",
       "real": false,
       "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
       "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
       "line": 51,
       "verdict": "uncertain",
@@ -4921,6 +6899,10 @@
       "test": "BenchmarkTest01175",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -4931,6 +6913,10 @@
       "test": "BenchmarkTest01176",
       "real": true,
       "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -4941,6 +6927,10 @@
       "test": "BenchmarkTest01177",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -4951,6 +6941,10 @@
       "test": "BenchmarkTest01177",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 60,
       "verdict": "uncertain",
@@ -4961,6 +6955,10 @@
       "test": "BenchmarkTest01178",
       "real": true,
       "category": "redirect",
+      "test_cwe": "601",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 26,
       "verdict": "uncertain",
@@ -4971,6 +6969,10 @@
       "test": "BenchmarkTest01179",
       "real": true,
       "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "22"
+      ],
       "rule": "python.django.security.injection.path-traversal.path-traversal-open.path-traversal-open",
       "line": 31,
       "verdict": "uncertain",
@@ -4981,6 +6983,10 @@
       "test": "BenchmarkTest01180",
       "real": false,
       "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "22"
+      ],
       "rule": "python.django.security.injection.path-traversal.path-traversal-open.path-traversal-open",
       "line": 31,
       "verdict": "uncertain",
@@ -4991,6 +6997,10 @@
       "test": "BenchmarkTest01182",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
       "line": 51,
       "verdict": "uncertain",
@@ -5001,6 +7011,10 @@
       "test": "BenchmarkTest01187",
       "real": true,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 55,
       "verdict": "uncertain",
@@ -5011,6 +7025,10 @@
       "test": "BenchmarkTest01188",
       "real": true,
       "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
       "rule": "python.lang.security.audit.exec-detected.exec-detected",
       "line": 38,
       "verdict": "uncertain",
@@ -5021,6 +7039,10 @@
       "test": "BenchmarkTest01190",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 54,
       "verdict": "uncertain",
@@ -5031,6 +7053,10 @@
       "test": "BenchmarkTest01196",
       "real": true,
       "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "22"
+      ],
       "rule": "python.django.security.injection.path-traversal.path-traversal-open.path-traversal-open",
       "line": 31,
       "verdict": "uncertain",
@@ -5041,6 +7067,10 @@
       "test": "BenchmarkTest01197",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
       "line": 51,
       "verdict": "uncertain",
@@ -5051,6 +7081,10 @@
       "test": "BenchmarkTest01202",
       "real": false,
       "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "22"
+      ],
       "rule": "python.django.security.injection.path-traversal.path-traversal-open.path-traversal-open",
       "line": 31,
       "verdict": "uncertain",
@@ -5061,6 +7095,10 @@
       "test": "BenchmarkTest01207",
       "real": false,
       "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
       "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
       "line": 54,
       "verdict": "uncertain",
@@ -5071,6 +7109,10 @@
       "test": "BenchmarkTest01208",
       "real": true,
       "category": "redirect",
+      "test_cwe": "601",
+      "finding_cwes": [
+        "601"
+      ],
       "rule": "python.flask.security.open-redirect.open-redirect",
       "line": 31,
       "verdict": "uncertain",
@@ -5081,6 +7123,10 @@
       "test": "BenchmarkTest01209",
       "real": false,
       "category": "redirect",
+      "test_cwe": "601",
+      "finding_cwes": [
+        "601"
+      ],
       "rule": "python.flask.security.open-redirect.open-redirect",
       "line": 31,
       "verdict": "uncertain",
@@ -5091,6 +7137,10 @@
       "test": "BenchmarkTest01211",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 37,
       "verdict": "uncertain",
@@ -5101,6 +7151,10 @@
       "test": "BenchmarkTest01211",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 38,
       "verdict": "uncertain",
@@ -5111,6 +7165,10 @@
       "test": "BenchmarkTest01211",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 55,
       "verdict": "uncertain",
@@ -5121,6 +7179,10 @@
       "test": "BenchmarkTest01211",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 55,
       "verdict": "uncertain",
@@ -5131,6 +7193,10 @@
       "test": "BenchmarkTest01211",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 59,
       "verdict": "uncertain",
@@ -5141,6 +7207,10 @@
       "test": "BenchmarkTest01211",
       "real": false,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 59,
       "verdict": "uncertain",
@@ -5151,6 +7221,10 @@
       "test": "BenchmarkTest01212",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 37,
       "verdict": "uncertain",
@@ -5161,6 +7235,10 @@
       "test": "BenchmarkTest01212",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 38,
       "verdict": "uncertain",
@@ -5171,6 +7249,10 @@
       "test": "BenchmarkTest01212",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 56,
       "verdict": "uncertain",
@@ -5181,6 +7263,10 @@
       "test": "BenchmarkTest01212",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 56,
       "verdict": "uncertain",
@@ -5191,6 +7277,10 @@
       "test": "BenchmarkTest01212",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.django.security.injection.raw-html-format.raw-html-format",
       "line": 60,
       "verdict": "uncertain",
@@ -5201,6 +7291,10 @@
       "test": "BenchmarkTest01212",
       "real": true,
       "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
       "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
       "line": 60,
       "verdict": "uncertain",
@@ -5211,6 +7305,10 @@
       "test": "BenchmarkTest01216",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 46,
       "verdict": "uncertain",
@@ -5221,6 +7319,10 @@
       "test": "BenchmarkTest01216",
       "real": true,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 46,
       "verdict": "uncertain",
@@ -5231,6 +7333,10 @@
       "test": "BenchmarkTest01217",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 46,
       "verdict": "uncertain",
@@ -5241,6 +7347,10 @@
       "test": "BenchmarkTest01217",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 56,
       "verdict": "uncertain",
@@ -5251,6 +7361,10 @@
       "test": "BenchmarkTest01225",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml.use-defused-xml",
       "line": 38,
       "verdict": "uncertain",
@@ -5261,6 +7375,10 @@
       "test": "BenchmarkTest01225",
       "real": false,
       "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
       "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
       "line": 42,
       "verdict": "uncertain",
@@ -5271,6 +7389,10 @@
       "test": "BenchmarkTest01227",
       "real": true,
       "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
       "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
       "line": 52,
       "verdict": "uncertain",
@@ -5281,6 +7403,10 @@
       "test": "BenchmarkTest01230",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
       "line": 43,
       "verdict": "uncertain",
@@ -5291,6 +7417,10 @@
       "test": "BenchmarkTest01230",
       "real": false,
       "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
       "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
       "line": 43,
       "verdict": "uncertain",

@@ -12,8 +12,11 @@ from .context import build_context
 from .diff import changed_lines
 from .models import FALSE_POSITIVE, SEVERITY_ORDER, UNCERTAIN, Verdict
 from .report import findings_json, inline_comments, sarif, summary_markdown
-from .scanner import DEFAULT_CONFIGS, ScanError, filter_to_changes, run_semgrep
-from .triage import DEFAULT_EFFORT, DEFAULT_MODEL, make_triager, triage_all
+from .scanner import (DEFAULT_CONFIGS, ScanError, filter_to_changes, is_ignored,
+                      load_ignore_patterns, run_semgrep)
+from .triage import PROVIDERS, MissingCredentials, make_triager, triage_all
+
+PROVIDER_CHOICES = ["auto", *PROVIDERS, "fake", "off"]
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -27,11 +30,19 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     s.add_argument("--head", default="HEAD", help="git ref the changes end at (default: HEAD)")
     s.add_argument("--config", action="append", dest="configs",
                    help=f"Semgrep config, repeatable (default: {' '.join(DEFAULT_CONFIGS)})")
-    s.add_argument("--triage", choices=["claude", "fake", "off"], default="claude",
-                   help="who judges findings (default: claude; fake is for tests)")
-    s.add_argument("--model", default=os.environ.get("ANZEN_MODEL", DEFAULT_MODEL))
-    s.add_argument("--effort", default=os.environ.get("ANZEN_EFFORT", DEFAULT_EFFORT),
-                   choices=["low", "medium", "high", "xhigh", "max"])
+    s.add_argument("--provider", choices=PROVIDER_CHOICES,
+                   default=os.environ.get("ANZEN_PROVIDER") or "auto",
+                   help="model that judges findings. auto (default) picks the first of "
+                   "GROQ_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY that is "
+                   "set, else off. fake is for tests")
+    s.add_argument("--model", default=os.environ.get("ANZEN_MODEL") or None,
+                   help="model name (default depends on the provider)")
+    s.add_argument("--base-url", default=os.environ.get("ANZEN_BASE_URL") or None,
+                   help="OpenAI-compatible endpoint, e.g. OpenRouter or LM Studio "
+                   "(use with --provider openai)")
+    s.add_argument("--effort", default=os.environ.get("ANZEN_EFFORT") or None,
+                   choices=["low", "medium", "high", "xhigh", "max"],
+                   help="reasoning effort (Claude default: high; others: provider default)")
     s.add_argument("--max-findings", type=int, default=50,
                    help="triage at most this many findings, highest severity first (default: 50)")
     s.add_argument("--workers", type=int, default=4, help="parallel triage requests")
@@ -48,6 +59,22 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 def log(msg: str) -> None:
     print(f"anzen: {msg}", file=sys.stderr)
+
+
+def _is_api_setup_error(e: Exception) -> bool:
+    """Missing or rejected credentials, unknown model, bad request: report untriaged."""
+    if isinstance(e, MissingCredentials):
+        return True
+    for module in ("anthropic", "openai"):
+        try:
+            mod = __import__(module)
+        except ImportError:
+            continue
+        base = getattr(mod, "AnthropicError", None) or getattr(mod, "OpenAIError", None)
+        if base and isinstance(e, base):
+            return True
+    # The Anthropic SDK raises TypeError when it finds no credentials at all.
+    return isinstance(e, TypeError) and "authentication" in str(e)
 
 
 def scan(args: argparse.Namespace) -> int:
@@ -67,7 +94,9 @@ def scan(args: argparse.Namespace) -> int:
     changed: dict[str, set[int]] = {}
     if args.base:
         changed = changed_lines(root, args.base, args.head)
-        targets = [p for p in changed if os.path.isfile(os.path.join(root, p))]
+        ignore = load_ignore_patterns(root, ref=args.base)
+        targets = [p for p in changed if os.path.isfile(os.path.join(root, p))
+                   and not is_ignored(p, ignore)]
         scope = f"the {len(targets)} file(s) changed since `{args.base[:12]}`"
         log(f"{len(targets)} changed file(s) to scan")
     else:
@@ -87,18 +116,21 @@ def scan(args: argparse.Namespace) -> int:
     for f in findings[:args.max_findings]:
         f.context = build_context(root, f)
 
-    triager_name, triager = args.triage, None
+    triager_name, triager = args.provider, None
     try:
-        triager = make_triager(args.triage, args.model, args.effort)
+        triager = make_triager(args.provider, args.model, args.effort, args.base_url)
         triager_name = triager.name
+        if args.provider == "auto" and triager_name == "off":
+            log("no GROQ_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY or OPENAI_API_KEY set: "
+                "findings are not triaged")
         triage_all(triager, findings, workers=args.workers, limit=args.max_findings)
-    except Exception as e:  # noqa: BLE001 - no credentials, bad key, etc.: report untriaged
-        if args.triage != "claude":
+    except Exception as e:
+        if args.provider in ("fake", "off") or not _is_api_setup_error(e):
             raise
         log(f"triage unavailable ({type(e).__name__}: {e}); reporting Semgrep results as is")
-        triager_name = "off: no Claude credentials"
+        triager_name = "unavailable"
         for f in findings:
-            f.verdict = Verdict(UNCERTAIN, 0.0, "Not triaged: no Claude credentials.")
+            f.verdict = Verdict(UNCERTAIN, 0.0, f"Not triaged: {type(e).__name__}.")
     usage = getattr(triager, "usage", None)
     if usage and usage["requests"]:
         log(f"triage used {usage['requests']} request(s), {usage['input_tokens']} input and "

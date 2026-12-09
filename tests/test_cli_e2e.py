@@ -30,7 +30,7 @@ def repo(tmp_path):
 
 def test_pr_mode_reports_only_new_findings(repo, capsys):
     out = repo / "out.json"
-    code = main(["scan", str(repo), "--base", "HEAD~1", "--triage", "fake",
+    code = main(["scan", str(repo), "--base", "HEAD~1", "--provider", "fake",
                  "--config", os.path.join(FIX, "rules.yml"), "--json", str(out)])
     assert code == 0
     found = json.loads(out.read_text())
@@ -43,7 +43,17 @@ def test_pr_mode_reports_only_new_findings(repo, capsys):
 
 def test_full_scan_and_fail_on(repo):
     out = repo / "out.sarif"
-    code = main(["scan", str(repo), "--triage", "off", "--fail-on", "high",
+    code = main(["scan", str(repo), "--provider", "off", "--fail-on", "high",
                  "--config", os.path.join(FIX, "rules.yml"), "--sarif", str(out)])
     assert code == 1  # untriaged high-severity findings block
     assert len(json.loads(out.read_text())["runs"][0]["results"]) == 3
+
+
+def test_pr_cannot_ignore_its_own_code(repo):
+    (repo / ".semgrepignore").write_text("app.py\n")
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "sneaky ignore")
+    out = repo / "out.json"
+    main(["scan", str(repo), "--base", "HEAD~2", "--provider", "fake",
+          "--config", os.path.join(FIX, "rules.yml"), "--json", str(out)])
+    assert len(json.loads(out.read_text())) == 2

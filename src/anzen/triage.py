@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import Protocol
@@ -90,17 +91,68 @@ class FakeTriager:
         return Verdict(TRUE_POSITIVE, 0.6, "Fake triager: assumed real.", fix="")
 
 
-class ClaudeTriager:
-    def __init__(self, model: str = DEFAULT_MODEL, effort: str = DEFAULT_EFFORT, client=None):
-        import anthropic  # imported here so `--triage off` works without credentials
+class MissingCredentials(RuntimeError):
+    pass
 
-        self.name = model
-        self.model = model
-        self.effort = effort
-        self.client = client or anthropic.Anthropic()
-        self._anthropic = anthropic
+
+# Providers reached through the OpenAI-compatible chat completions API.
+# Free tiers (as of Dec 2026): Groq and Gemini. Ollama runs models locally for free.
+PROVIDERS = {
+    "groq": {"base_url": "https://api.groq.com/openai/v1", "key_env": "GROQ_API_KEY",
+             "model": "openai/gpt-oss-120b"},
+    "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+               "key_env": "GEMINI_API_KEY", "model": "gemini-3.8-flash"},
+    "openai": {"base_url": None, "key_env": "OPENAI_API_KEY", "model": "gpt-6.2-sol"},
+    "ollama": {"base_url": "http://localhost:11434/v1", "key_env": None, "model": None},
+    "claude": {"base_url": None, "key_env": "ANTHROPIC_API_KEY", "model": DEFAULT_MODEL},
+}
+AUTO_ORDER = ["groq", "gemini", "claude", "openai"]  # free tiers first
+JSON_INSTRUCTION = ("\n\nAnswer with only a JSON object with the keys verdict "
+                    "(true_positive, false_positive or uncertain), confidence (0 to 1), "
+                    "reasoning and fix.")
+
+
+def parse_verdict(text: str) -> Verdict:
+    try:
+        data = json.loads(text)
+    except (json.JSONDecodeError, TypeError):
+        return Verdict(UNCERTAIN, 0.0, "Triage failed: unreadable model output.")
+    if not isinstance(data, dict):
+        return Verdict(UNCERTAIN, 0.0, "Triage failed: unreadable model output.")
+    verdict = data.get("verdict") if data.get("verdict") in VERDICTS else UNCERTAIN
+    fix = str(data.get("fix") or "") if verdict == TRUE_POSITIVE else ""
+    try:
+        confidence = max(0.0, min(1.0, float(data.get("confidence", 0.0))))
+    except (TypeError, ValueError):
+        confidence = 0.0
+    return Verdict(verdict, confidence, str(data.get("reasoning", "")).strip(), fix.rstrip("\n"))
+
+
+class _Usage:
+    def __init__(self):
         self._lock = threading.Lock()
         self.usage = {"input_tokens": 0, "output_tokens": 0, "requests": 0}
+
+    def _count(self, inp: int, out: int) -> None:
+        with self._lock:
+            self.usage["requests"] += 1
+            self.usage["input_tokens"] += inp or 0
+            self.usage["output_tokens"] += out or 0
+
+
+class ClaudeTriager(_Usage):
+    """Claude through the Anthropic SDK."""
+
+    def __init__(self, model: str = DEFAULT_MODEL, effort: str | None = DEFAULT_EFFORT,
+                 client=None):
+        import anthropic  # imported here so other providers don't need it configured
+
+        super().__init__()
+        self.name = model
+        self.model = model
+        self.effort = effort or DEFAULT_EFFORT
+        self.client = client or anthropic.Anthropic()
+        self._anthropic = anthropic
 
     def triage(self, finding: Finding) -> Verdict:
         a = self._anthropic
@@ -117,45 +169,121 @@ class ClaudeTriager:
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
             )
-        except a.AuthenticationError:
-            raise
+        except (a.AuthenticationError, a.PermissionDeniedError, a.NotFoundError,
+                a.BadRequestError):
+            raise  # bad key, model name or request shape: fail loudly, not per finding
         except a.APIStatusError as e:
             return Verdict(UNCERTAIN, 0.0, f"Triage failed: API error {e.status_code}.")
         except a.APIConnectionError:
             return Verdict(UNCERTAIN, 0.0, "Triage failed: could not reach the API.")
 
-        with self._lock:
-            self.usage["requests"] += 1
-            self.usage["input_tokens"] += response.usage.input_tokens
-            self.usage["output_tokens"] += response.usage.output_tokens
-
+        self._count(response.usage.input_tokens, response.usage.output_tokens)
         if response.stop_reason == "refusal":
             return Verdict(UNCERTAIN, 0.0, "The model declined to assess this finding.")
         if response.stop_reason == "max_tokens":
             return Verdict(UNCERTAIN, 0.0, "Triage failed: response was cut off.")
-        text = next((b.text for b in response.content if b.type == "text"), "")
-        try:
-            data = json.loads(text)
-        except json.JSONDecodeError:
-            return Verdict(UNCERTAIN, 0.0, "Triage failed: unreadable model output.")
-        verdict = data.get("verdict") if data.get("verdict") in VERDICTS else UNCERTAIN
-        fix = data.get("fix", "") if verdict == TRUE_POSITIVE else ""
-        return Verdict(
-            verdict=verdict,
-            confidence=max(0.0, min(1.0, float(data.get("confidence", 0.0)))),
-            reasoning=str(data.get("reasoning", "")).strip(),
-            fix=fix.rstrip("\n"),
-        )
+        return parse_verdict(next((b.text for b in response.content if b.type == "text"), ""))
 
 
-def make_triager(kind: str, model: str = DEFAULT_MODEL, effort: str = DEFAULT_EFFORT) -> Triager:
-    if kind == "off":
+class OpenAICompatTriager(_Usage):
+    """Groq, Gemini, OpenAI, Ollama or any other OpenAI-compatible endpoint."""
+
+    def __init__(self, provider: str, model: str | None = None, effort: str | None = None,
+                 base_url: str | None = None, api_key: str | None = None, client=None):
+        import openai
+
+        super().__init__()
+        spec = PROVIDERS[provider]
+        self.model = model or spec["model"]
+        if not self.model:
+            raise MissingCredentials(f"--model is required for {provider}")
+        key = (api_key or (os.environ.get(spec["key_env"]) if spec["key_env"] else None)
+               or os.environ.get("ANZEN_API_KEY") or ("ollama" if provider == "ollama" else None))
+        if client is None and not key:
+            raise MissingCredentials(f"set {spec['key_env']} (or ANZEN_API_KEY) for {provider}")
+        self.name = f"{provider}/{self.model}" if provider != "groq" else f"groq:{self.model}"
+        self.effort = effort
+        self.client = client or openai.OpenAI(api_key=key, base_url=base_url or spec["base_url"],
+                                              max_retries=6)
+        self._openai = openai
+        # Not every model accepts these: each is dropped after the first 400 that rejects it.
+        self._strict_schema = True
+        self._send_effort = effort in ("low", "medium", "high")
+        self._opt_lock = threading.Lock()
+
+    def _request(self, finding: Finding):
+        kwargs = {}
+        if self._strict_schema:
+            kwargs["response_format"] = {"type": "json_schema", "json_schema": {
+                "name": "verdict", "strict": True, "schema": VERDICT_SCHEMA}}
+        else:
+            kwargs["response_format"] = {"type": "json_object"}
+        if self._send_effort:
+            kwargs["reasoning_effort"] = self.effort
+        return self.client.chat.completions.create(
+            model=self.model,
+            messages=[{"role": "system", "content": SYSTEM_PROMPT},
+                      {"role": "user", "content": build_prompt(finding) + JSON_INSTRUCTION}],
+            **kwargs)
+
+    def triage(self, finding: Finding) -> Verdict:
+        o = self._openai
+        for _ in range(3):
+            sent = (self._send_effort, self._strict_schema)
+            try:
+                response = self._request(finding)
+                break
+            except o.BadRequestError:
+                with self._opt_lock:
+                    if sent != (self._send_effort, self._strict_schema):
+                        continue  # another thread already dropped an option: just retry
+                    if self._send_effort:
+                        self._send_effort = False
+                    elif self._strict_schema:
+                        self._strict_schema = False
+                    else:
+                        raise
+            except (o.AuthenticationError, o.PermissionDeniedError, o.NotFoundError):
+                raise
+            except o.APIStatusError as e:
+                return Verdict(UNCERTAIN, 0.0, f"Triage failed: API error {e.status_code}.")
+            except o.APIConnectionError:
+                return Verdict(UNCERTAIN, 0.0, "Triage failed: could not reach the API.")
+        else:
+            return Verdict(UNCERTAIN, 0.0, "Triage failed: request rejected.")
+
+        usage = getattr(response, "usage", None)
+        self._count(getattr(usage, "prompt_tokens", 0), getattr(usage, "completion_tokens", 0))
+        choice = response.choices[0]
+        if choice.finish_reason == "length":
+            return Verdict(UNCERTAIN, 0.0, "Triage failed: response was cut off.")
+        if choice.finish_reason == "content_filter" or getattr(choice.message, "refusal", None):
+            return Verdict(UNCERTAIN, 0.0, "The model declined to assess this finding.")
+        return parse_verdict(choice.message.content or "")
+
+
+def resolve_provider(provider: str) -> str:
+    """`auto`: the first provider with a key in the environment, else `off`."""
+    if provider != "auto":
+        return provider
+    for name in AUTO_ORDER:
+        if os.environ.get(PROVIDERS[name]["key_env"]):
+            return name
+    return "off"
+
+
+def make_triager(provider: str, model: str | None = None, effort: str | None = None,
+                 base_url: str | None = None) -> Triager:
+    provider = resolve_provider(provider)
+    if provider == "off":
         return OffTriager()
-    if kind == "fake":
+    if provider == "fake":
         return FakeTriager()
-    if kind == "claude":
-        return ClaudeTriager(model=model, effort=effort)
-    raise ValueError(f"unknown triage provider: {kind}")
+    if provider == "claude":
+        return ClaudeTriager(model=model or DEFAULT_MODEL, effort=effort)
+    if provider in PROVIDERS:
+        return OpenAICompatTriager(provider, model=model, effort=effort, base_url=base_url)
+    raise ValueError(f"unknown provider: {provider}")
 
 
 def triage_all(triager: Triager, findings: list[Finding], workers: int = 4,

@@ -1,22 +1,30 @@
 name: Anzen security review
-description: Semgrep findings on a pull request's new lines, triaged by Claude, posted as review comments with one-click fixes.
+description: Semgrep findings on a pull request's new lines, triaged by an LLM (Groq free tier by default), posted as review comments with one-click fixes.
 branding:
   icon: shield
   color: blue
 
 inputs:
-  anthropic-api-key:
-    description: Anthropic API key. Without one, findings are posted untriaged.
+  provider:
+    description: Who triages findings - groq (free tier), gemini (free tier), claude, openai, ollama, or off.
+    required: false
+    default: groq
+  api-key:
+    description: API key for the provider. Without one, findings are posted untriaged.
     required: false
     default: ""
   model:
-    description: Claude model used for triage.
+    description: Model name. Empty uses the provider default (groq openai/gpt-oss-120b, gemini gemini-3.8-flash, claude claude-opus-5-5, openai gpt-6.2-sol).
     required: false
-    default: claude-opus-5-5
+    default: ""
+  base-url:
+    description: OpenAI-compatible endpoint (OpenRouter, Together, a self-hosted server). Use with provider openai.
+    required: false
+    default: ""
   effort:
-    description: Effort level for triage (low, medium, high, xhigh, max).
+    description: Reasoning effort (low, medium, high; claude also xhigh, max). Empty uses the provider default.
     required: false
-    default: high
+    default: ""
   fail-on:
     description: Fail the check if a finding at this severity or above is not a likely false positive (never, low, medium, high).
     required: false
@@ -41,27 +49,33 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
       with:
         python-version: "3.12"
     - name: Install Anzen and Semgrep
       shell: bash
-      run: python -m pip install --quiet semgrep "${{ github.action_path }}"
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: python -m pip install --quiet semgrep "$ACTION_PATH"
     - name: Scan and review
       shell: bash
       env:
-        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
-        GITHUB_TOKEN: ${{ inputs.github-token }}
+        ANZEN_PROVIDER: ${{ inputs.provider }}
+        ANZEN_API_KEY: ${{ inputs.api-key }}
         ANZEN_MODEL: ${{ inputs.model }}
+        ANZEN_BASE_URL: ${{ inputs.base-url }}
         ANZEN_EFFORT: ${{ inputs.effort }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        MAX_FINDINGS: ${{ inputs.max-findings }}
+        SARIF_FILE: ${{ inputs.sarif-file }}
         CONFIGS: ${{ inputs.semgrep-configs }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
       run: |
-        args=(scan . --github --fail-on "${{ inputs.fail-on }}" \
-              --max-findings "${{ inputs.max-findings }}" --sarif "${{ inputs.sarif-file }}")
-        if [ -z "$ANTHROPIC_API_KEY" ]; then
-          unset ANTHROPIC_API_KEY
-          args+=(--triage off)
-          echo "::notice::No anthropic-api-key set: posting Semgrep findings without triage."
+        args=(scan . --github --fail-on "$FAIL_ON" --max-findings "$MAX_FINDINGS" --sarif "$SARIF_FILE")
+        if [ -z "$ANZEN_API_KEY" ] && [ "$ANZEN_PROVIDER" != "ollama" ]; then
+          export ANZEN_PROVIDER=off
+          echo "::notice::No api-key set: posting Semgrep findings without triage."
         fi
+        if [ "$ANZEN_PROVIDER" = "claude" ]; then export ANTHROPIC_API_KEY="$ANZEN_API_KEY"; fi
         for c in $CONFIGS; do args+=(--config "$c"); done
         anzen "${args[@]}"
