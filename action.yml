@@ -1,0 +1,67 @@
+name: Anzen security review
+description: Semgrep findings on a pull request's new lines, triaged by Claude, posted as review comments with one-click fixes.
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  anthropic-api-key:
+    description: Anthropic API key. Without one, findings are posted untriaged.
+    required: false
+    default: ""
+  model:
+    description: Claude model used for triage.
+    required: false
+    default: claude-opus-5-5
+  effort:
+    description: Effort level for triage (low, medium, high, xhigh, max).
+    required: false
+    default: high
+  fail-on:
+    description: Fail the check if a finding at this severity or above is not a likely false positive (never, low, medium, high).
+    required: false
+    default: high
+  semgrep-configs:
+    description: Space-separated Semgrep configs. Empty uses p/security-audit p/secrets p/owasp-top-ten.
+    required: false
+    default: ""
+  max-findings:
+    description: Triage at most this many findings per run.
+    required: false
+    default: "50"
+  sarif-file:
+    description: Where to write SARIF results (upload them with github/codeql-action/upload-sarif).
+    required: false
+    default: anzen.sarif
+  github-token:
+    description: Token used to comment on the pull request.
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install Anzen and Semgrep
+      shell: bash
+      run: python -m pip install --quiet semgrep "${{ github.action_path }}"
+    - name: Scan and review
+      shell: bash
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        ANZEN_MODEL: ${{ inputs.model }}
+        ANZEN_EFFORT: ${{ inputs.effort }}
+        CONFIGS: ${{ inputs.semgrep-configs }}
+      run: |
+        args=(scan . --github --fail-on "${{ inputs.fail-on }}" \
+              --max-findings "${{ inputs.max-findings }}" --sarif "${{ inputs.sarif-file }}")
+        if [ -z "$ANTHROPIC_API_KEY" ]; then
+          unset ANTHROPIC_API_KEY
+          args+=(--triage off)
+          echo "::notice::No anthropic-api-key set: posting Semgrep findings without triage."
+        fi
+        for c in $CONFIGS; do args+=(--config "$c"); done
+        anzen "${args[@]}"

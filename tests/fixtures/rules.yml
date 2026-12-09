@@ -1,0 +1,18 @@
+rules:
+  - id: subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: subprocess called with shell=True; a variable in the command allows command injection.
+    metadata:
+      cwe: ["CWE-78: OS Command Injection"]
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+  - id: sql-string-format
+    languages: [python]
+    severity: WARNING
+    message: SQL built with string formatting; use query parameters.
+    metadata:
+      cwe: ["CWE-89: SQL Injection"]
+    pattern-either:
+      - pattern: $CUR.execute(f"...")
+      - pattern: $CUR.execute("..." % ...)
+      - pattern: $CUR.execute("...".format(...))

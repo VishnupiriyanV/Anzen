@@ -1,0 +1,64 @@
+"""Collect the code around a finding so the model can follow data flow."""
+
+from __future__ import annotations
+
+import ast
+import os
+
+from .models import Finding
+
+MAX_FUNCTION_LINES = 150
+WINDOW = 30
+
+
+def _number(lines: list[str], start: int, end: int, flag: range) -> list[str]:
+    out = []
+    for n in range(start, end + 1):
+        mark = ">>" if n in flag else "  "
+        out.append(f"{mark}{n:5d} | {lines[n - 1]}")
+    return out
+
+
+def _python_scope(source: str, line: int) -> tuple[list[tuple[int, int]], tuple[int, int] | None]:
+    """Import line ranges, and the innermost function enclosing `line` (if any)."""
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return [], None
+    imports = [(n.lineno, n.end_lineno or n.lineno) for n in tree.body
+               if isinstance(n, (ast.Import, ast.ImportFrom))]
+    best = None
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            start = min([node.lineno] + [d.lineno for d in node.decorator_list])
+            end = node.end_lineno or node.lineno
+            if start <= line <= end and (best is None or start >= best[0]):
+                best = (start, end)
+    return imports, best
+
+
+def build_context(root: str, finding: Finding) -> str:
+    try:
+        with open(os.path.join(root, finding.path), encoding="utf-8", errors="replace") as f:
+            source = f.read()
+    except OSError:
+        return finding.code
+    lines = source.splitlines()
+    if not lines:
+        return finding.code
+    flag = range(finding.start_line, finding.end_line + 1)
+    parts: list[str] = []
+
+    span = None
+    if finding.path.endswith(".py"):
+        imports, func = _python_scope(source, finding.start_line)
+        for a, b in imports[:40]:
+            parts += _number(lines, a, b, flag)
+        if parts:
+            parts.append("   ...")
+        if func and func[1] - func[0] < MAX_FUNCTION_LINES:
+            span = func
+    if span is None:
+        span = (max(1, finding.start_line - WINDOW), min(len(lines), finding.end_line + WINDOW))
+    parts += _number(lines, span[0], min(span[1], len(lines)), flag)
+    return "\n".join(parts)

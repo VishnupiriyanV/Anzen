@@ -1,0 +1,21 @@
+# Runs Anzen on this repository's own pull requests.
+name: Anzen
+on:
+  pull_request:   # never pull_request_target: PR code must not run with write secrets
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The PR head, not the merge commit, so line numbers match the diff.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: ./
+        with:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
