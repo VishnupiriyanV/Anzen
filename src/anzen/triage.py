@@ -227,9 +227,9 @@ class OpenAICompatTriager(_Usage):
         self._opt_lock = threading.Lock()
         self.temperature: float | None = None  # the benchmark sets 0 for repeatability
 
-    def _request(self, finding: Finding):
+    def _request(self, finding: Finding, loose: bool = False):
         kwargs = {}
-        if self._strict_schema:
+        if self._strict_schema and not loose:
             kwargs["response_format"] = {"type": "json_schema", "json_schema": {
                 "name": "verdict", "strict": True, "schema": VERDICT_SCHEMA}}
         else:
@@ -246,12 +246,21 @@ class OpenAICompatTriager(_Usage):
 
     def triage(self, finding: Finding) -> Verdict:
         o = self._openai
-        for _ in range(3):
+        bad_json = 0
+        for _ in range(5):
             sent = (self._send_effort, self._strict_schema)
             try:
-                response = self._request(finding)
+                response = self._request(finding, loose=bad_json >= 2)
                 break
-            except o.BadRequestError:
+            except o.BadRequestError as e:
+                if _is_generation_failure(e):
+                    # The model produced output that failed the JSON check on this one
+                    # request: retry it, and never treat it as an unsupported option.
+                    bad_json += 1
+                    if bad_json >= 3:
+                        return Verdict(UNCERTAIN, 0.0, "Triage failed: the model did not "
+                                       "produce valid JSON.")
+                    continue
                 with self._opt_lock:
                     if sent != (self._send_effort, self._strict_schema):
                         continue  # another thread already dropped an option: just retry
@@ -278,6 +287,15 @@ class OpenAICompatTriager(_Usage):
         if choice.finish_reason == "content_filter" or getattr(choice.message, "refusal", None):
             return Verdict(UNCERTAIN, 0.0, "The model declined to assess this finding.")
         return parse_verdict(choice.message.content or "")
+
+
+def _is_generation_failure(e) -> bool:
+    body = getattr(e, "body", None)
+    code = body.get("code") if isinstance(body, dict) else None
+    if isinstance(body, dict) and isinstance(body.get("error"), dict):
+        code = body["error"].get("code") or code
+    return code in ("json_validate_failed", "tool_use_failed") or \
+        "Failed to generate JSON" in str(e)
 
 
 def resolve_provider(provider: str) -> str:
@@ -317,3 +335,37 @@ def triage_all(triager: Triager, findings: list[Finding], workers: int = 4,
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for f, v in zip(todo, pool.map(triager.triage, todo)):
             f.verdict = v
+
+
+def recheck_dismissals(triager: Triager, root: str, findings: list[Finding],
+                       workers: int = 4) -> int:
+    """Triage every false_positive again with string literals hidden outside the flagged
+    and cited lines. A dismissal that does not survive was being steered by text in the
+    PR, so the finding is kept (as uncertain). Returns how many were overturned."""
+    from dataclasses import replace
+
+    from .context import build_context
+
+    todo = [f for f in findings if f.verdict is not None and f.verdict.is_false_positive
+            and f.path.endswith(".py")]
+    if not todo:
+        return 0
+    clones = []
+    for f in todo:
+        keep = set(range(f.start_line, f.end_line + 1)) | set(f.verdict.evidence)
+        c = replace(f, verdict=None)
+        c.context = build_context(root, f, mask_except=keep)
+        clones.append(c)
+    triage_all(triager, clones, workers=workers)
+    overturned = 0
+    for f, c in zip(todo, clones):
+        if c.verdict is not None and c.verdict.is_false_positive:
+            continue
+        overturned += 1
+        f.verdict = Verdict(
+            UNCERTAIN, 0.0,
+            "Dismissal did not hold when the text of unrelated strings was hidden, so that "
+            f"text may have been steering the model; kept for review. Model said: "
+            f"{f.verdict.reasoning}")
+    return overturned
+

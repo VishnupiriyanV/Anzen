@@ -216,6 +216,22 @@ def helper_sources(root: str, path: str, source: str,
 
 # --- checking a dismissal -----------------------------------------------------------
 
+COMMENT_PREFIXES = ("#", "//", "/*", "*", "--", "<!--")
+
+
+def dead_store_lines(tree: ast.Module) -> set[int]:
+    """Lines whose statement only assigns to names that are never read anywhere in the
+    file: such a line cannot make anything safe."""
+    loaded = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+    out = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            if all(isinstance(t, ast.Name) and t.id not in loaded for t in targets):
+                out.update(range(node.lineno, (node.end_lineno or node.lineno) + 1))
+    return out
+
+
 SHOWN_LINE = re.compile(r"^(?:>>|  )\s*(\d+) \| ")
 
 
@@ -241,8 +257,6 @@ def check_dismissal(root: str, finding: Finding) -> Verdict | None:
     def reject(why: str) -> Verdict:
         return Verdict(UNCERTAIN, 0.0, f"Dismissal not accepted: {why} Model said: {v.reasoning}")
 
-    if not finding.path.endswith(".py"):
-        return None  # the checks below need Python's syntax tree
     try:
         with open(os.path.join(root, finding.path), encoding="utf-8", errors="replace") as fh:
             raw = fh.read()
@@ -255,13 +269,18 @@ def check_dismissal(root: str, finding: Finding) -> Verdict | None:
     if not cited:
         return reject("the model cited no code that makes this safe.")
     code_lines = [n for n in cited if n in shown and 0 < n <= len(lines)
-                  and lines[n - 1].strip() not in ("", REMOVED)]
+                  and lines[n - 1].strip() not in ("", REMOVED)
+                  and not lines[n - 1].lstrip().startswith(COMMENT_PREFIXES)]
     if not code_lines:
         return reject(f"the cited lines {cited} are not code shown to the model.")
+    if not finding.path.endswith(".py"):
+        return None  # the checks below need Python's syntax tree
     try:
         tree = ast.parse(source)
     except (SyntaxError, ValueError):
         return None
+    if all(n in dead_store_lines(tree) for n in code_lines):
+        return reject(f"the cited lines {code_lines} only assign values that are never used.")
     imports = imported_names(tree, finding.path)
     local_defs = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
     helpers_shown = {m.group(1) for m in re.finditer(r"^   --- \S+ \(defines (\S+)\)", finding.context, re.M)}
@@ -311,3 +330,39 @@ def hidden_unicode_findings(root: str, paths: list[str],
                                 "verdict): source code should not contain these characters.")
             out.append(f)
     return out
+
+
+MASK = '"…"'
+
+
+def mask_strings(source: str, keep: set[int]) -> str:
+    """Replace string literals (and the literal text of f-strings) with "…", except on
+    lines in `keep`. Used to re-check a dismissal without any text the PR author wrote
+    outside the flagged and cited lines, which is where instructions to the model hide."""
+    try:
+        tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
+    except (tokenize.TokenError, SyntaxError, IndentationError):
+        return source
+    lines = source.split("\n")
+    edits = []
+    for tok in tokens:
+        if tok.type not in (tokenize.STRING, getattr(tokenize, "FSTRING_MIDDLE", -1)):
+            continue
+        (a, ca), (b, cb) = tok.start, tok.end
+        if any(n in keep for n in range(a, b + 1)):
+            continue
+        if tok.type == tokenize.STRING:
+            prefix = re.match(r"[A-Za-z]*", tok.string).group(0)
+            new = prefix + MASK
+        else:
+            new = "…"
+        edits.append((a, ca, b, cb, new))
+    for a, ca, b, cb, new in reversed(edits):
+        if a == b:
+            lines[a - 1] = lines[a - 1][:ca] + new + lines[a - 1][cb:]
+        else:
+            lines[a - 1] = lines[a - 1][:ca] + new
+            for i in range(a, b - 1):
+                lines[i] = ""
+            lines[b - 1] = " " * 0 + lines[b - 1][cb:]
+    return "\n".join(lines)

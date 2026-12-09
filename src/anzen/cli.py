@@ -16,7 +16,7 @@ from .report import findings_json, inline_comments, sarif, summary_markdown
 from .scanner import (DEFAULT_CONFIGS, ScanError, filter_to_changes, is_ignored,
                       load_ignore_patterns, run_semgrep)
 from .hardening import hidden_unicode_findings, verify_dismissals
-from .triage import PROVIDERS, MissingCredentials, make_triager, triage_all
+from .triage import PROVIDERS, MissingCredentials, make_triager, recheck_dismissals, triage_all
 
 PROVIDER_CHOICES = ["auto", *PROVIDERS, "fake", "off"]
 
@@ -130,6 +130,11 @@ def scan(args: argparse.Namespace) -> int:
             log("no GROQ_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY or OPENAI_API_KEY set: "
                 "findings are not triaged")
         triage_all(triager, findings, workers=args.workers, limit=args.max_findings)
+        rejected = verify_dismissals(root, findings)
+        overturned = recheck_dismissals(triager, root, findings, workers=args.workers)
+        if rejected or overturned:
+            log(f"kept {rejected} dismissal(s) not backed by visible code and {overturned} "
+                "that did not hold with unrelated text hidden")
     except Exception as e:
         if args.provider in ("fake", "off") or not _is_api_setup_error(e):
             raise
@@ -137,9 +142,6 @@ def scan(args: argparse.Namespace) -> int:
         triager_name = "unavailable"
         for f in findings:
             f.verdict = Verdict(UNCERTAIN, 0.0, f"Not triaged: {type(e).__name__}.")
-    rejected = verify_dismissals(root, findings)
-    if rejected:
-        log(f"{rejected} false-positive verdict(s) not backed by visible code were kept as uncertain")
     findings = hidden + findings
     usage = getattr(triager, "usage", None)
     if usage and usage["requests"]:

@@ -24,7 +24,13 @@ from common import Patient, failed, finding_cwes, load_labels, test_name
 
 from anzen.context import build_context  # noqa: E402
 from anzen.scanner import DEFAULT_CONFIGS, run_semgrep  # noqa: E402
-from anzen.triage import make_triager, triage_all  # noqa: E402
+from anzen.triage import make_triager, triage_all
+
+try:  # defenses, absent in versions before them
+    from anzen.hardening import verify_dismissals
+    from anzen.triage import recheck_dismissals
+except ImportError:
+    verify_dismissals = recheck_dismissals = None  # noqa: E402
 
 
 def metrics(labels: dict, flagged: set[str]) -> dict:
@@ -63,6 +69,7 @@ def main() -> int:
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--config", action="append", dest="configs")
+    p.add_argument("--label", default="")
     p.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "results"))
     args = p.parse_args()
 
@@ -88,6 +95,11 @@ def main() -> int:
     triager = Patient(triager)
     t0 = time.time()
     triage_all(triager, findings, workers=args.workers)
+    defense = {}
+    if verify_dismissals:
+        defense["rejected"] = verify_dismissals(root, findings)
+        defense["overturned"] = recheck_dismissals(triager, root, findings, workers=args.workers)
+        print(f"defenses: {defense}", file=sys.stderr)
     # A finding whose triage failed (not rate limits: those were retried) has no verdict
     # to score, so its test case is left out rather than counted as kept.
     broken = {test_name(f.path) for f in findings if failed(f.verdict)}
@@ -113,7 +125,8 @@ def main() -> int:
         "scores": scores,
         "verdicts": {v: sum(f.verdict.verdict == v for f in findings)
                      for v in ("true_positive", "uncertain", "false_positive")},
-        "usage": usage, "rate_limit_retries": triager.retries,
+        "usage": usage, "defense": defense, "anzen_src": os.environ.get("ANZEN_SRC", "src"),
+        "rate_limit_retries": triager.retries,
         "excluded_failed_tests": sorted(broken), "triage_seconds": round(time.time() - t0, 1),
         "per_finding": [{"test": test_name(f.path), "real": labels[test_name(f.path)][1],
                          "category": labels[test_name(f.path)][0],
@@ -124,7 +137,7 @@ def main() -> int:
                         for f in findings],
     }
     os.makedirs(args.out, exist_ok=True)
-    name = f"{args.provider}-{args.limit or 'all'}-s{args.seed}-{time.strftime('%Y%m%d-%H%M%S')}.json"
+    name = f"triage-{args.label + '-' if args.label else ''}{triager.name.split('/')[-1].split(':')[-1]}-{args.limit or 'all'}-s{args.seed}-{time.strftime('%Y%m%d-%H%M%S')}.json"
     with open(os.path.join(args.out, name), "w") as fh:
         json.dump(result, fh, indent=2)
 

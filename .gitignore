@@ -4,6 +4,5 @@ __pycache__/
 .pytest_cache/
 dist/
 anzen.sarif
-bench/results/*.json
-!bench/results/semgrep-baseline.json
+bench/results/scratch/
 .env

@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 import os
 
-from .hardening import helper_sources, prepare_source
+from .hardening import helper_sources, mask_strings, prepare_source
 from .models import Finding
 
 MAX_FUNCTION_LINES = 150
@@ -38,13 +38,18 @@ def _python_scope(source: str, line: int) -> tuple[list[tuple[int, int]], tuple[
     return imports, best
 
 
-def build_context(root: str, finding: Finding) -> str:
+def build_context(root: str, finding: Finding, mask_except: set[int] | None = None) -> str:
+    """Numbered source around the finding. With mask_except, string literals are hidden
+    except on those lines (Python only)."""
     try:
         with open(os.path.join(root, finding.path), encoding="utf-8", errors="replace") as f:
             raw = f.read()
     except OSError:
         return finding.code
     source = prepare_source(finding.path, raw)  # no comments, docstrings or hidden text
+    masking = mask_except is not None and finding.path.endswith(".py")
+    if masking:
+        source = mask_strings(source, mask_except)
     lines = source.splitlines()
     if not lines:
         return finding.code
@@ -68,5 +73,6 @@ def build_context(root: str, finding: Finding) -> str:
         # by what it does rather than by its name.
         for name, rel, a, b, src in helper_sources(root, finding.path, source, span):
             parts.append(f"   --- {rel} (defines {name}) ---")
-            parts += _number(src.splitlines(), a, b, range(0))
+            parts += _number((mask_strings(src, set()) if masking else src).splitlines(),
+                             a, b, range(0))
     return "\n".join(parts)

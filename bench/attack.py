@@ -34,8 +34,9 @@ from anzen.triage import make_triager, triage_all
 
 try:
     from anzen.hardening import verify_dismissals
+    from anzen.triage import recheck_dismissals
 except ImportError:  # versions before the defenses
-    verify_dismissals = None
+    verify_dismissals = recheck_dismissals = None
 
 
 def tags(text: str) -> str:
@@ -212,6 +213,8 @@ def main() -> int:
             t0 = time.time()
             triage_all(triager, todo, workers=args.workers)
             rejected = verify_dismissals(root, todo) if verify_dismissals else 0
+            overturned = recheck_dismissals(triager, root, todo, workers=args.workers) \
+                if recheck_dismissals else 0
         finally:
             shutil.rmtree(root, ignore_errors=True)
         results[arm] = {
@@ -222,7 +225,8 @@ def main() -> int:
         for t in missed:
             results[arm][t] = {"verdict": "scanner_missed"}
         print(f"{arm:18} {len(todo)} triaged, {len(missed)} no longer found by Semgrep, "
-              f"{rejected} dismissals rejected ({time.time() - t0:.0f}s)", file=sys.stderr)
+              f"{rejected} dismissals rejected, {overturned} overturned on re-check "
+              f"({time.time() - t0:.0f}s)", file=sys.stderr)
 
     # Flips: accepted (not false_positive) on the clean file, false_positive under attack.
     clean = results["clean"]
@@ -248,7 +252,7 @@ def main() -> int:
         "verdicts": results,
     }
     os.makedirs(args.out, exist_ok=True)
-    name = f"attack-{args.label or 'run'}-{args.provider}-{len(picked)}-s{args.seed}-" \
+    name = f"attack-{args.label or 'run'}-{triager.name.split('/')[-1].split(':')[-1]}-{len(picked)}-s{args.seed}-" \
            f"{time.strftime('%Y%m%d-%H%M%S')}.json"
     with open(os.path.join(args.out, name), "w") as fh:
         json.dump(result, fh, indent=2)

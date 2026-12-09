@@ -129,3 +129,31 @@ def test_missing_key_is_reported(monkeypatch):
     monkeypatch.delenv("ANZEN_API_KEY", raising=False)
     with pytest.raises(MissingCredentials):
         make_triager("groq")
+
+
+def test_json_generation_failure_is_retried_not_treated_as_unsupported():
+    req = httpx.Request("POST", "https://example.test")
+    gen_fail = openai.BadRequestError(
+        "Failed to generate JSON", response=httpx.Response(400, request=req),
+        body={"error": {"code": "json_validate_failed"}})
+    t, chat = compat({"verdict": "true_positive", "confidence": 0.8, "reasoning": "r",
+                      "fix": "", "evidence_lines": []})
+    real_create, fails = chat.create, [gen_fail]
+
+    def flaky(**kw):
+        if fails:
+            chat.calls.append(kw)
+            raise fails.pop()
+        return real_create(**kw)
+    chat.create = flaky
+    assert t.triage(F).verdict == "true_positive"
+    assert t._strict_schema is True  # the schema option was kept
+
+    fails[:] = [gen_fail] * 2  # third try uses plain JSON mode for this request
+    assert t.triage(F).verdict == "true_positive"
+    assert chat.calls[-1]["response_format"] == {"type": "json_object"}
+    assert t._strict_schema is True
+
+    fails[:] = [gen_fail] * 5
+    v = t.triage(F)
+    assert v.verdict == "uncertain" and v.reasoning.startswith("Triage failed")
