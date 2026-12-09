@@ -89,10 +89,51 @@ def scrub_python(source: str) -> str:
     return "\n".join(lines) + ("\n" if source.endswith("\n") else "")
 
 
+C_LIKE = (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".go", ".java", ".kt", ".kts",
+          ".c", ".h", ".cc", ".cpp", ".hpp", ".cs", ".php", ".rs", ".swift", ".scala")
+
+
+def scrub_c_like(source: str) -> str:
+    """Remove // and /* */ comments (and # comments in PHP), keeping line breaks.
+    A small scanner that skips over "...", '...' and `...` strings. JavaScript regex
+    literals are not recognised, so a // inside one may cut the rest of that line from
+    the model's view: acceptable for context, never used to decide anything."""
+    out, i, n = [], 0, len(source)
+    php = "<?php" in source[:200]
+    while i < n:
+        c = source[i]
+        if c in "\"'`":
+            j = i + 1
+            while j < n and source[j] != c:
+                if source[j] == "\\":
+                    j += 1
+                elif source[j] == "\n" and c != "`":
+                    break
+                j += 1
+            out.append(source[i:j + 1])
+            i = j + 1
+        elif source.startswith("//", i) or (php and c == "#" and not source.startswith("#[", i)):
+            j = source.find("\n", i)
+            i = n if j < 0 else j
+        elif source.startswith("/*", i):
+            j = source.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append("\n" * source.count("\n", i, j))
+            i = j
+        else:
+            out.append(c)
+            i += 1
+    return "\n".join(line.rstrip() for line in "".join(out).split("\n"))
+
+
 def prepare_source(path: str, source: str) -> str:
     """What the model is shown of a file."""
     source = strip_invisible(source)
-    return scrub_python(source) if path.endswith(".py") else source
+    if path.endswith(".py"):
+        return scrub_python(source)
+    if path.endswith(C_LIKE):
+        return scrub_c_like(source)
+    return source
 
 
 # --- names and where they come from -------------------------------------------------

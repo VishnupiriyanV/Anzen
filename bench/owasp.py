@@ -117,8 +117,24 @@ def main() -> int:
                                                    keep=survives)),
         }
 
+    # Per category: of the findings that are the labeled bug, how many were dismissed
+    # (the cost of triage), and of the CWE-matched findings on safe test cases, how many
+    # were dismissed (the benefit).
+    by_cwe = {}
+    for f in findings:
+        cat, real, cwe = labels[test_name(f.path)]
+        if cwe not in finding_cwes(f):
+            continue
+        row = by_cwe.setdefault(cat, {"real_bugs": 0, "real_dismissed": 0,
+                                      "noise": 0, "noise_dismissed": 0})
+        key = "real" if real else "noise"
+        row["real_bugs" if real else "noise"] += 1
+        if f.verdict.is_false_positive:
+            row[f"{key}_dismissed"] += 1
+
     usage = getattr(triager, "usage", None)
     result = {
+        "by_category": by_cwe,
         "triager": triager.name, "effort": args.effort,
         "test_cases": len(labels), "vulnerable": sum(r for _, r, _ in labels.values()),
         "findings": len(findings), "configs": args.configs or DEFAULT_CONFIGS,
@@ -148,6 +164,9 @@ def main() -> int:
             m = scores[mode][key]
             print(f"{label:18}{m['precision']:>10.1%}{m['recall']:>8.1%}{m['fpr']:>7.1%}"
                   f"{m['youden_j']:>9.3f}")
+    print(f"\n{'category':14}{'real bugs dismissed':>22}{'noise dismissed':>18}")
+    for cat, r in sorted(by_cwe.items()):
+        print(f"{cat:14}{r['real_dismissed']:>15} of {r['real_bugs']:<4}{r['noise_dismissed']:>11} of {r['noise']:<4}")
     if usage:
         print(f"\n{usage['requests']} requests, {usage['input_tokens']:,} input / "
               f"{usage['output_tokens']:,} output tokens")
