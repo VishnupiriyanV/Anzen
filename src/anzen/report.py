@@ -35,12 +35,25 @@ def _fence(code: str, lang: str = "") -> str:
     return f"{ticks}{lang}\n{code}\n{ticks}"
 
 
+PROOF_LABEL = {
+    "proven": "✅ **Proven:** an exploit test passes on this code and fails with the "
+              "suggested fix.",
+    "demonstrated": "⚠️ **Exploit test passes**, but it could not be checked against a fix",
+}
+
+
+def _proof_status(f: Finding) -> str:
+    return getattr(f.proof, "status", "") if f.proof is not None else ""
+
+
 def _row(f: Finding, link_base: str | None) -> str:
     loc = f"{f.path}:{f.start_line}"
     if link_base:
         loc = f"[{loc}]({link_base}/{f.path}#L{f.start_line})"
     conf = f" ({f.verdict.confidence:.0%})" if f.verdict and f.verdict.confidence else ""
     reason = (f.verdict.reasoning if f.verdict else "").replace("\n", " ").replace("|", "\\|")
+    if _proof_status(f) == "proven":
+        reason = "✅ **proven by an exploit test.** " + reason
     return f"| {SEVERITY_ICON[f.severity]} {f.severity} | `{f.short_rule}` | {loc} | {reason}{conf} |"
 
 
@@ -78,6 +91,12 @@ def comment_body(f: Finding, with_suggestion: bool) -> str:
              f"> {f.message}", ""]
     if v and v.reasoning:
         parts += [v.reasoning, ""]
+    status = _proof_status(f)
+    if status in PROOF_LABEL:
+        detail = "" if status == "proven" else f" ({f.proof.detail})."
+        parts += [PROOF_LABEL[status] + detail, "",
+                  "<details><summary>Exploit test</summary>", "", _fence(f.proof.test, "python"),
+                  "", "</details>", ""]
     if with_suggestion and v and v.fix:
         parts += [_fence(v.fix, "suggestion"), ""]
     elif v and v.fix:
@@ -154,5 +173,6 @@ def findings_json(findings: list[Finding]) -> list[dict]:
                     "end_line": f.end_line, "severity": f.severity, "message": f.message,
                     "cwe": f.cwe, "fingerprint": f.fingerprint,
                     "verdict": _verdict(f), "confidence": v.confidence if v else 0.0,
-                    "reasoning": v.reasoning if v else "", "fix": v.fix if v else ""})
+                    "reasoning": v.reasoning if v else "", "fix": v.fix if v else "",
+                    "proof": _proof_status(f) or None})
     return out

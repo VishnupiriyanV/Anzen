@@ -36,6 +36,7 @@ class Finding:
     cwe: list[str] = field(default_factory=list)
     context: str = ""  # numbered source around the finding, sent to the model
     verdict: Verdict | None = None
+    proof: object | None = None  # anzen.prove.Proof, when --prove ran on this finding
 
     @property
     def fingerprint(self) -> str:

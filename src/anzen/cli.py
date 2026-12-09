@@ -11,7 +11,7 @@ import sys
 from . import __version__
 from .context import build_context
 from .diff import changed_lines
-from .models import FALSE_POSITIVE, SEVERITY_ORDER, UNCERTAIN, Verdict
+from .models import FALSE_POSITIVE, SEVERITY_ORDER, TRUE_POSITIVE, UNCERTAIN, Verdict
 from .report import findings_json, inline_comments, sarif, summary_markdown
 from .scanner import (DEFAULT_CONFIGS, ScanError, filter_to_changes, is_ignored,
                       load_ignore_patterns, run_semgrep)
@@ -42,6 +42,11 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     s.add_argument("--base-url", default=os.environ.get("ANZEN_BASE_URL") or None,
                    help="OpenAI-compatible endpoint, e.g. OpenRouter or LM Studio "
                    "(use with --provider openai)")
+    s.add_argument("--prove", type=int, default=int(os.environ.get("ANZEN_PROVE") or 0),
+                   metavar="N", help="try to prove up to N likely-real Python findings with a "
+                   "sandboxed exploit test (needs bubblewrap; default 0 = off)")
+    s.add_argument("--prove-python", default=os.environ.get("ANZEN_PROVE_PYTHON") or sys.executable,
+                   help="interpreter with the project's dependencies, for --prove")
     s.add_argument("--effort", default=os.environ.get("ANZEN_EFFORT") or None,
                    choices=["low", "medium", "high", "xhigh", "max"],
                    help="reasoning effort (Claude default: high; others: provider default)")
@@ -142,6 +147,8 @@ def scan(args: argparse.Namespace) -> int:
         triager_name = "unavailable"
         for f in findings:
             f.verdict = Verdict(UNCERTAIN, 0.0, f"Not triaged: {type(e).__name__}.")
+    if args.prove and triager is not None and triager_name not in ("off", "fake", "unavailable"):
+        _prove(args, root, triager, findings)
     findings = hidden + findings
     usage = getattr(triager, "usage", None)
     if usage and usage["requests"]:
@@ -201,6 +208,19 @@ def scan(args: argparse.Namespace) -> int:
             log(f"{len(blocking)} finding(s) at {args.fail_on} severity or above: failing")
             return 1
     return 0
+
+
+def _prove(args, root: str, triager, findings) -> None:
+    from .prove import prove, sandbox_available
+
+    if not sandbox_available():
+        log("--prove: bubblewrap (bwrap) is not available, so no exploit tests were run")
+        return
+    todo = [f for f in findings if f.verdict and f.verdict.verdict == TRUE_POSITIVE
+            and f.path.endswith(".py")][:args.prove]
+    for f in todo:
+        f.proof = prove(triager, root, f, python=args.prove_python)
+        log(f"prove {f.path}:{f.start_line}: {f.proof.status} ({f.proof.detail})")
 
 
 def _tracked_files(root: str) -> list[str]:
