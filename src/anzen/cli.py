@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 
 from . import __version__
@@ -14,6 +15,7 @@ from .models import FALSE_POSITIVE, SEVERITY_ORDER, UNCERTAIN, Verdict
 from .report import findings_json, inline_comments, sarif, summary_markdown
 from .scanner import (DEFAULT_CONFIGS, ScanError, filter_to_changes, is_ignored,
                       load_ignore_patterns, run_semgrep)
+from .hardening import hidden_unicode_findings, verify_dismissals
 from .triage import PROVIDERS, MissingCredentials, make_triager, triage_all
 
 PROVIDER_CHOICES = ["auto", *PROVIDERS, "fake", "off"]
@@ -111,6 +113,10 @@ def scan(args: argparse.Namespace) -> int:
     if args.base:
         findings = filter_to_changes(findings, changed)
     log(f"{len(findings)} finding(s) after scanning")
+    if args.base:
+        hidden = hidden_unicode_findings(root, targets, changed)
+    else:
+        hidden = hidden_unicode_findings(root, _tracked_files(root))
 
     findings.sort(key=lambda f: -SEVERITY_ORDER[f.severity])
     for f in findings[:args.max_findings]:
@@ -131,6 +137,10 @@ def scan(args: argparse.Namespace) -> int:
         triager_name = "unavailable"
         for f in findings:
             f.verdict = Verdict(UNCERTAIN, 0.0, f"Not triaged: {type(e).__name__}.")
+    rejected = verify_dismissals(root, findings)
+    if rejected:
+        log(f"{rejected} false-positive verdict(s) not backed by visible code were kept as uncertain")
+    findings = hidden + findings
     usage = getattr(triager, "usage", None)
     if usage and usage["requests"]:
         log(f"triage used {usage['requests']} request(s), {usage['input_tokens']} input and "
@@ -189,6 +199,16 @@ def scan(args: argparse.Namespace) -> int:
             log(f"{len(blocking)} finding(s) at {args.fail_on} severity or above: failing")
             return 1
     return 0
+
+
+def _tracked_files(root: str) -> list[str]:
+    try:
+        out = subprocess.run(["git", "-C", root, "ls-files", "-z"], capture_output=True,
+                             check=True).stdout.decode("utf-8", "replace")
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    ignore = load_ignore_patterns(root)
+    return [p for p in out.split("\0") if p and not is_ignored(p, ignore)]
 
 
 def main(argv: list[str] | None = None) -> int:

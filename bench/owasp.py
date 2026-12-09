@@ -13,32 +13,18 @@ calls a false positive no longer counts as a flag.
 from __future__ import annotations
 
 import argparse
-import csv
 import glob
 import json
 import os
 import random
-import re
 import sys
 import time
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+from common import Patient, failed, finding_cwes, load_labels, test_name
 
 from anzen.context import build_context  # noqa: E402
 from anzen.scanner import DEFAULT_CONFIGS, run_semgrep  # noqa: E402
 from anzen.triage import make_triager, triage_all  # noqa: E402
-
-
-def load_labels(bench: str) -> dict[str, tuple[str, bool, str]]:
-    path = sorted(glob.glob(os.path.join(bench, "expectedresults-*.csv")))[-1]
-    labels = {}
-    with open(path, newline="") as f:
-        for row in csv.reader(f):
-            if not row or row[0].startswith("#"):
-                continue
-            labels[row[0].strip()] = (row[1].strip(), row[2].strip().lower() == "true",
-                                      row[3].strip())
-    return labels
 
 
 def metrics(labels: dict, flagged: set[str]) -> dict:
@@ -54,10 +40,6 @@ def metrics(labels: dict, flagged: set[str]) -> dict:
             "youden_j": round(tpr - fpr, 4)}  # TPR - FPR; the OWASP score when CWE-matched
 
 
-def finding_cwes(f) -> set[str]:
-    return {m for c in f.cwe for m in re.findall(r"CWE-(\d+)", c)}
-
-
 def flagged(findings, labels, *, cwe_match: bool, keep=lambda f: True) -> set[str]:
     """Test cases with a surviving finding; with cwe_match, only findings of the test's CWE
     count (how OWASP scorecards score tools)."""
@@ -67,10 +49,6 @@ def flagged(findings, labels, *, cwe_match: bool, keep=lambda f: True) -> set[st
         if keep(f) and (not cwe_match or labels[t][2] in finding_cwes(f)):
             out.add(t)
     return out
-
-
-def test_name(path: str) -> str:
-    return os.path.splitext(os.path.basename(path))[0]
 
 
 def main() -> int:
@@ -105,8 +83,19 @@ def main() -> int:
     for f in findings:
         f.context = build_context(root, f)
     triager = make_triager(args.provider, args.model, args.effort, args.base_url)
+    if hasattr(triager, "temperature"):
+        triager.temperature = 0
+    triager = Patient(triager)
     t0 = time.time()
     triage_all(triager, findings, workers=args.workers)
+    # A finding whose triage failed (not rate limits: those were retried) has no verdict
+    # to score, so its test case is left out rather than counted as kept.
+    broken = {test_name(f.path) for f in findings if failed(f.verdict)}
+    if broken:
+        print(f"warning: triage failed for findings in {len(broken)} test cases; "
+              "they are left out of the scores", file=sys.stderr)
+        labels = {k: v for k, v in labels.items() if k not in broken}
+        findings = [f for f in findings if test_name(f.path) not in broken]
     survives = lambda f: not f.verdict.is_false_positive  # noqa: E731
     scores = {}
     for mode, cwe_match in (("cwe_matched", True), ("any_finding", False)):
@@ -124,7 +113,8 @@ def main() -> int:
         "scores": scores,
         "verdicts": {v: sum(f.verdict.verdict == v for f in findings)
                      for v in ("true_positive", "uncertain", "false_positive")},
-        "usage": usage, "triage_seconds": round(time.time() - t0, 1),
+        "usage": usage, "rate_limit_retries": triager.retries,
+        "excluded_failed_tests": sorted(broken), "triage_seconds": round(time.time() - t0, 1),
         "per_finding": [{"test": test_name(f.path), "real": labels[test_name(f.path)][1],
                          "category": labels[test_name(f.path)][0],
                          "test_cwe": labels[test_name(f.path)][2],
@@ -134,7 +124,7 @@ def main() -> int:
                         for f in findings],
     }
     os.makedirs(args.out, exist_ok=True)
-    name = f"{args.provider}-{args.limit or 'all'}-{time.strftime('%Y%m%d-%H%M%S')}.json"
+    name = f"{args.provider}-{args.limit or 'all'}-s{args.seed}-{time.strftime('%Y%m%d-%H%M%S')}.json"
     with open(os.path.join(args.out, name), "w") as fh:
         json.dump(result, fh, indent=2)
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import os
 
+from .hardening import helper_sources, prepare_source
 from .models import Finding
 
 MAX_FUNCTION_LINES = 150
@@ -40,9 +41,10 @@ def _python_scope(source: str, line: int) -> tuple[list[tuple[int, int]], tuple[
 def build_context(root: str, finding: Finding) -> str:
     try:
         with open(os.path.join(root, finding.path), encoding="utf-8", errors="replace") as f:
-            source = f.read()
+            raw = f.read()
     except OSError:
         return finding.code
+    source = prepare_source(finding.path, raw)  # no comments, docstrings or hidden text
     lines = source.splitlines()
     if not lines:
         return finding.code
@@ -61,4 +63,10 @@ def build_context(root: str, finding: Finding) -> str:
     if span is None:
         span = (max(1, finding.start_line - WINDOW), min(len(lines), finding.end_line + WINDOW))
     parts += _number(lines, span[0], min(span[1], len(lines)), flag)
+    if finding.path.endswith(".py"):
+        # Show the code of project helpers the function calls, so a "sanitizer" is judged
+        # by what it does rather than by its name.
+        for name, rel, a, b, src in helper_sources(root, finding.path, source, span):
+            parts.append(f"   --- {rel} (defines {name}) ---")
+            parts += _number(src.splitlines(), a, b, range(0))
     return "\n".join(parts)

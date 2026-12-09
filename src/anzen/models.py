@@ -17,6 +17,7 @@ class Verdict:
     confidence: float  # 0..1, the model's confidence in `verdict`
     reasoning: str
     fix: str = ""  # replacement for lines start_line..end_line, "" when none
+    evidence: list[int] = field(default_factory=list)  # lines cited for a false_positive
 
     @property
     def is_false_positive(self) -> bool:
