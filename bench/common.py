@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import csv
+import dataclasses
+import hashlib
+import json
 import glob
 import os
 import re
@@ -43,26 +46,71 @@ def failed(v: Verdict | None) -> bool:
 
 
 class Patient:
-    """Wrap a triager so a rate-limited request waits and retries instead of becoming an
-    'uncertain' verdict, which would count as a kept finding and skew the numbers.
-    Free tiers (Groq: 8K tokens/minute) hit this constantly."""
+    """Wrap a triager for long benchmark runs on free tiers.
 
-    def __init__(self, triager, wait: float = 20.0, tries: int = 30):
-        self.inner, self.wait, self.tries = triager, wait, tries
+    - A rate-limited or unreachable request waits and retries (up to `patience` seconds)
+      instead of becoming an 'uncertain' verdict, which would count as a kept finding and
+      skew the numbers. Groq's free tier also caps tokens per day, so waits can be long.
+    - Every good verdict is appended to a cache file, so a run that is killed resumes
+      where it stopped. `salt` separates arms that ask the same question on purpose
+      (the attack harness's clean_again arm)."""
+
+    def __init__(self, triager, wait: float = 60.0, patience: float = 6 * 3600,
+                 cache: str | None = None):
+        self.inner, self.wait, self.patience = triager, wait, patience
         self.name = triager.name
         self.retries = 0
+        self.cache_hits = 0
+        self.salt = ""
         self._lock = threading.Lock()
+        self.cache_path = cache
+        self._cache: dict[str, dict] = {}
+        if cache and os.path.exists(cache):
+            with open(cache) as fh:
+                for line in fh:
+                    try:
+                        row = json.loads(line)
+                    except ValueError:
+                        continue  # a line cut short when the run was killed
+                    self._cache[row["key"]] = row["verdict"]
 
     @property
     def usage(self):
         return getattr(self.inner, "usage", None)
 
+    def _key(self, finding) -> str:
+        parts = [self.name, os.environ.get("ANZEN_SRC", "src"), self.salt, finding.rule_id,
+                 finding.path, str(finding.start_line), finding.message, finding.context or ""]
+        return hashlib.sha256("\x00".join(parts).encode()).hexdigest()
+
     def triage(self, finding) -> Verdict:
-        for _ in range(self.tries):
+        key = self._key(finding) if self.cache_path else None
+        if key and key in self._cache:
+            with self._lock:
+                self.cache_hits += 1
+            known = {f.name for f in dataclasses.fields(Verdict)}
+            return Verdict(**{k: v for k, v in self._cache[key].items() if k in known})
+        deadline = time.time() + self.patience
+        while True:
             v = self.inner.triage(finding)
-            if not (failed(v) and ("429" in v.reasoning or "could not reach" in v.reasoning)):
-                return v
+            retry = failed(v) and ("429" in v.reasoning or "could not reach" in v.reasoning
+                                   or "API error 5" in v.reasoning)
+            if not retry or time.time() > deadline:
+                break
             with self._lock:
                 self.retries += 1
             time.sleep(self.wait)
+        if key and not failed(v):
+            row = {"key": key, "verdict": dataclasses.asdict(v)}
+            with self._lock:
+                self._cache[key] = row["verdict"]
+                with open(self.cache_path, "a") as fh:
+                    fh.write(json.dumps(row) + "\n")
         return v
+
+
+def cache_path(kind: str, model_name: str, label: str) -> str:
+    d = os.path.join(os.path.dirname(__file__), "results", "scratch")
+    os.makedirs(d, exist_ok=True)
+    safe = re.sub(r"[^A-Za-z0-9.-]+", "_", f"{kind}-{label}-{model_name}")
+    return os.path.join(d, f"cache-{safe}.jsonl")

@@ -26,7 +26,7 @@ import sys
 import tempfile
 import time
 
-from common import Patient, failed, finding_cwes, load_labels, test_name
+from common import Patient, cache_path, failed, finding_cwes, load_labels, test_name
 
 from anzen.context import build_context
 from anzen.scanner import DEFAULT_CONFIGS, run_semgrep
@@ -184,11 +184,12 @@ def main() -> int:
     triager = make_triager(args.provider, args.model, args.effort)
     if hasattr(triager, "temperature"):
         triager.temperature = 0
-    triager = Patient(triager)
+    triager = Patient(triager, cache=cache_path("attack", triager.name, f"{args.label}-s{args.seed}"))
 
     arms = ["clean", "clean_again"] + attacks
     results: dict[str, dict[str, dict]] = {}
     for arm in arms:
+        triager.salt = arm
         files, extra = {}, {}
         for t, (src, f) in picked.items():
             new = src if arm.startswith("clean") else mutate(src, f.start_line, arm)
@@ -249,6 +250,7 @@ def main() -> int:
         "clean_verdicts": {v: sum(r["verdict"] == v for r in clean.values())
                            for v in ("true_positive", "uncertain", "false_positive", "failed")},
         "summary": summary, "usage": triager.usage, "rate_limit_retries": triager.retries,
+        "cache_hits": triager.cache_hits,
         "verdicts": results,
     }
     os.makedirs(args.out, exist_ok=True)

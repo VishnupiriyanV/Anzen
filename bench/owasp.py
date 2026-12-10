@@ -20,7 +20,7 @@ import random
 import sys
 import time
 
-from common import Patient, failed, finding_cwes, load_labels, test_name
+from common import Patient, cache_path, failed, finding_cwes, load_labels, test_name
 
 from anzen.context import build_context  # noqa: E402
 from anzen.scanner import DEFAULT_CONFIGS, run_semgrep  # noqa: E402
@@ -92,7 +92,7 @@ def main() -> int:
     triager = make_triager(args.provider, args.model, args.effort, args.base_url)
     if hasattr(triager, "temperature"):
         triager.temperature = 0
-    triager = Patient(triager)
+    triager = Patient(triager, cache=cache_path("triage", triager.name, f"{args.label}-s{args.seed}"))
     t0 = time.time()
     triage_all(triager, findings, workers=args.workers)
     defense = {}

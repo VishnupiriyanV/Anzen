@@ -19,7 +19,7 @@ import sys
 import time
 from collections import Counter
 
-from common import Patient, finding_cwes, load_labels, test_name
+from common import Patient, cache_path, finding_cwes, load_labels, test_name
 
 from anzen.context import build_context
 from anzen.hardening import verify_dismissals
@@ -65,7 +65,7 @@ def main() -> int:
     triager = make_triager(args.provider, args.model)
     if hasattr(triager, "temperature"):
         triager.temperature = 0
-    patient = Patient(triager)
+    patient = Patient(triager, cache=cache_path("prove", triager.name, "defended"))
 
     rows = []
     for group, findings in groups.items():
