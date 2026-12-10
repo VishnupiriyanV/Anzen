@@ -37,6 +37,14 @@ inputs:
     description: Triage at most this many findings per run.
     required: false
     default: "50"
+  prove:
+    description: Experimental. Try to prove up to this many likely-real Python findings with a sandboxed exploit test (installs bubblewrap). 0 turns it off.
+    required: false
+    default: "0"
+  prove-python:
+    description: Interpreter with your project's dependencies, used to run exploit tests. Empty uses Anzen's own Python.
+    required: false
+    default: ""
   sarif-file:
     description: Where to write SARIF results (upload them with github/codeql-action/upload-sarif).
     required: false
@@ -57,6 +65,10 @@ runs:
       env:
         ACTION_PATH: ${{ github.action_path }}
       run: python -m pip install --quiet semgrep "$ACTION_PATH"
+    - name: Install bubblewrap for --prove
+      if: inputs.prove != '0'
+      shell: bash
+      run: (sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap) >/dev/null || echo "::warning::bubblewrap unavailable; --prove will be skipped"
     - name: Scan and review
       shell: bash
       env:
@@ -70,6 +82,8 @@ runs:
         SARIF_FILE: ${{ inputs.sarif-file }}
         CONFIGS: ${{ inputs.semgrep-configs }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
+        ANZEN_PROVE: ${{ inputs.prove }}
+        ANZEN_PROVE_PYTHON: ${{ inputs.prove-python }}
       run: |
         args=(scan . --github --fail-on "$FAIL_ON" --max-findings "$MAX_FINDINGS" --sarif "$SARIF_FILE")
         if [ -z "$ANZEN_API_KEY" ] && [ "$ANZEN_PROVIDER" != "ollama" ]; then
