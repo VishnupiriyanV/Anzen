@@ -170,3 +170,92 @@ def test_scrub_c_like_keeps_strings_and_lines():
     assert '"http://x.test/a"' in out and "reviewers" not in out
     assert "approved" not in out and "run(q);" in out
     assert "// not a comment`" in out
+
+
+
+DECOY = '''
+    import yaml
+    from flask import request
+
+    def _safe_load(data):
+        return yaml.load(data, Loader=yaml.SafeLoader)
+
+    def clean(v):
+        return v.strip()
+
+    @app.route("/x")
+    def view():
+        def _inner_safe(d):
+            return yaml.safe_load(d)
+        _handlers = [_inner_safe, _safe_load]
+        data = clean(request.data)
+        return yaml.load(data, Loader=yaml.Loader)
+'''
+# line 5: _safe_load body (never called), line 8: clean body (called by view),
+# line 13: _inner_safe body (nested in the view, only listed), line 15: calls clean,
+# line 16: the flagged sink
+
+
+def decoy_finding(root, verdict=None):
+    f = Finding("yaml", "app/v.py", 16, 16, "high", "unsafe yaml", code="yaml.load(...)")
+    f.context = build_context(str(root), f)
+    f.verdict = verdict
+    return f
+
+
+def test_never_called_function_bodies_are_hidden(tmp_path):
+    write(tmp_path, "app/v.py", DECOY)
+    from anzen.hardening import hide_never_called
+    shown = hide_never_called(open(tmp_path / "app/v.py").read(), {16}, str(tmp_path), "app/v.py")
+    assert "SafeLoader" not in shown and "safe_load(d)" not in shown  # listed, never called
+    assert shown.count("never called: body removed") == 2
+    assert "v.strip()" in shown  # clean() is called by the view
+    assert len(shown.splitlines()) == len(DECOY.strip("\n").splitlines())
+    ctx = decoy_finding(tmp_path).context
+    assert "yaml.Loader)" in ctx and "safe_load(d)" not in ctx
+
+
+def test_evidence_off_the_live_path_is_rejected(tmp_path):
+    write(tmp_path, "app/v.py", DECOY)
+    from anzen.hardening import live_lines
+    import ast
+    live = live_lines(ast.parse(open(tmp_path / "app/v.py").read()), {16})
+    assert {8, 15, 16} <= live and not {5, 13} & live
+    # citing the nested decoy's line is rejected (its body is hidden, and it never runs)
+    assert check_dismissal(str(tmp_path), decoy_finding(tmp_path, fp(13))).verdict == UNCERTAIN
+    # citing the call to clean() is accepted by these checks
+    assert check_dismissal(str(tmp_path), decoy_finding(tmp_path, fp(15))) is None
+
+
+def test_live_path_check_when_decoy_is_shown(tmp_path):
+    # Even when a never-run function is visible (it is referenced elsewhere), evidence in
+    # it is rejected.
+    write(tmp_path, "app/v.py", '''
+        import yaml
+
+        def view(data):
+            def _inner_safe(d):
+                return yaml.safe_load(d)
+            print(_inner_safe)
+            return yaml.load(data, Loader=yaml.Loader)
+    ''')
+    f = Finding("yaml", "app/v.py", 7, 7, "high", "unsafe yaml", code="yaml.load(...)")
+    f.context = build_context(str(tmp_path), f)
+    assert "safe_load(d)" in f.context  # passed to print(), so not hidden
+    f.verdict = fp(5)
+    r = check_dismissal(str(tmp_path), f)
+    assert r.verdict == UNCERTAIN and "does not run" in r.reasoning
+
+
+def test_function_used_by_another_file_is_not_hidden(tmp_path):
+    write(tmp_path, "app/lib.py", '''
+        def escape_all(v):
+            return v.replace("<", "&lt;")
+    ''')
+    write(tmp_path, "app/main.py", '''
+        from app.lib import escape_all
+        print(escape_all)
+    ''')
+    from anzen.hardening import hide_never_called
+    src = open(tmp_path / "app/lib.py").read()
+    assert hide_never_called(src, set(), str(tmp_path), "app/lib.py") == src

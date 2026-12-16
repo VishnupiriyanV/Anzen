@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 import os
 
-from .hardening import helper_sources, mask_strings, prepare_source
+from .hardening import helper_sources, mask_strings, prepare_for_finding
 from .models import Finding
 
 MAX_FUNCTION_LINES = 150
@@ -46,7 +46,8 @@ def build_context(root: str, finding: Finding, mask_except: set[int] | None = No
             raw = f.read()
     except OSError:
         return finding.code
-    source = prepare_source(finding.path, raw)  # no comments, docstrings or hidden text
+    # no comments, docstrings, hidden text, or bodies of functions nothing calls
+    source = prepare_for_finding(root, finding.path, raw, set(range(finding.start_line, finding.end_line + 1)))
     masking = mask_except is not None and finding.path.endswith(".py")
     if masking:
         source = mask_strings(source, mask_except)
