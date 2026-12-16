@@ -12,7 +12,6 @@ import shutil
 import subprocess
 import tempfile
 
-from .models import UNCERTAIN, Verdict
 
 
 class ClaudeCodeError(RuntimeError):
@@ -63,7 +62,8 @@ class ClaudeCodeTriager:
         self.name = f"claude-code:{self.model}"
         self.usage = {"input_tokens": 0, "output_tokens": 0, "requests": 0}
 
-    def triage(self, finding) -> Verdict:
+    def triage(self, finding):
+        from .models import UNCERTAIN, Verdict
         from .triage import SYSTEM_PROMPT, VERDICT_SCHEMA, build_prompt, parse_verdict
         try:
             data, usage = claude_json(SYSTEM_PROMPT, build_prompt(finding), VERDICT_SCHEMA,
