@@ -317,6 +317,9 @@ def make_triager(provider: str, model: str | None = None, effort: str | None = N
         return FakeTriager()
     if provider == "claude":
         return ClaudeTriager(model=model or DEFAULT_MODEL, effort=effort)
+    if provider == "claude-code":
+        from .claude_code import ClaudeCodeTriager
+        return ClaudeCodeTriager(model)
     if provider in PROVIDERS:
         return OpenAICompatTriager(provider, model=model, effort=effort, base_url=base_url)
     raise ValueError(f"unknown provider: {provider}")

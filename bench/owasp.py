@@ -61,7 +61,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--benchmark", required=True, help="path to a BenchmarkPython checkout")
     p.add_argument("--provider", default="off",
-                   choices=["groq", "gemini", "openai", "ollama", "claude", "fake", "off"])
+                   choices=["groq", "gemini", "openai", "ollama", "claude", "claude-code", "fake", "off"])
     p.add_argument("--model")
     p.add_argument("--effort")
     p.add_argument("--base-url")

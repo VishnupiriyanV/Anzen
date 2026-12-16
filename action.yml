@@ -37,6 +37,10 @@ inputs:
     description: Triage at most this many findings per run.
     required: false
     default: "50"
+  strict:
+    description: Re-ask every dismissal with unrelated strings hidden (one more request per dismissal; keeps more false alarms).
+    required: false
+    default: "false"
   prove:
     description: Experimental. Try to prove up to this many likely-real Python findings with a sandboxed exploit test (installs bubblewrap). 0 turns it off.
     required: false
@@ -83,6 +87,7 @@ runs:
         CONFIGS: ${{ inputs.semgrep-configs }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
         ANZEN_PROVE: ${{ inputs.prove }}
+        ANZEN_STRICT: ${{ inputs.strict }}
         ANZEN_PROVE_PYTHON: ${{ inputs.prove-python }}
       run: |
         args=(scan . --github --fail-on "$FAIL_ON" --max-findings "$MAX_FINDINGS" --sarif "$SARIF_FILE")

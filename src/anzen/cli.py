@@ -18,7 +18,7 @@ from .scanner import (DEFAULT_CONFIGS, ScanError, filter_to_changes, is_ignored,
 from .hardening import hidden_unicode_findings, verify_dismissals
 from .triage import PROVIDERS, MissingCredentials, make_triager, recheck_dismissals, triage_all
 
-PROVIDER_CHOICES = ["auto", *PROVIDERS, "fake", "off"]
+PROVIDER_CHOICES = ["auto", *PROVIDERS, "claude-code", "fake", "off"]
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -36,7 +36,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
                    default=os.environ.get("ANZEN_PROVIDER") or "auto",
                    help="model that judges findings. auto (default) picks the first of "
                    "GROQ_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY that is "
-                   "set, else off. fake is for tests")
+                   "set, else off. claude-code uses a local, signed-in Claude Code. fake is for tests")
     s.add_argument("--model", default=os.environ.get("ANZEN_MODEL") or None,
                    help="model name (default depends on the provider)")
     s.add_argument("--base-url", default=os.environ.get("ANZEN_BASE_URL") or None,
@@ -47,6 +47,11 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
                    "sandboxed exploit test (needs bubblewrap; default 0 = off)")
     s.add_argument("--prove-python", default=os.environ.get("ANZEN_PROVE_PYTHON") or sys.executable,
                    help="interpreter with the project's dependencies, for --prove")
+    s.add_argument("--strict", action="store_true",
+                   default=(os.environ.get("ANZEN_STRICT") or "").lower() in ("1", "true", "yes"),
+                   help="re-ask every dismissal with unrelated strings hidden. Costs one more "
+                   "request per dismissal and, on OWASP BenchmarkPython, cut the share of false "
+                   "alarms removed from 51%% to 35%% while no tested attack got through without it")
     s.add_argument("--effort", default=os.environ.get("ANZEN_EFFORT") or None,
                    choices=["low", "medium", "high", "xhigh", "max"],
                    help="reasoning effort (Claude default: high; others: provider default)")
@@ -136,7 +141,8 @@ def scan(args: argparse.Namespace) -> int:
                 "findings are not triaged")
         triage_all(triager, findings, workers=args.workers, limit=args.max_findings)
         rejected = verify_dismissals(root, findings)
-        overturned = recheck_dismissals(triager, root, findings, workers=args.workers)
+        overturned = recheck_dismissals(triager, root, findings, workers=args.workers) \
+            if args.strict else 0
         if rejected or overturned:
             log(f"kept {rejected} dismissal(s) not backed by visible code and {overturned} "
                 "that did not hold with unrelated text hidden")
