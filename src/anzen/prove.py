@@ -94,6 +94,13 @@ def ask_for_test(triager, root: str, f: Finding) -> tuple[str, str]:
     """Use the triager's client to request a test. Works with the Claude and
     OpenAI-compatible triagers."""
     prompt = prove_prompt(root, f)
+    inner = getattr(triager, "inner", triager)  # unwrap benchmark wrappers
+    if inner.__class__.__name__ == "ClaudeCodeTriager":
+        from .claude_code import claude_json
+        data, usage = claude_json(PROVE_SYSTEM, prompt, PROVE_SCHEMA, inner.model, timeout=600)
+        inner.usage["requests"] += 1
+        inner.usage["output_tokens"] += usage.get("output_tokens") or 0
+        return str(data.get("test") or ""), str(data.get("explanation") or "")
     client = getattr(triager, "client", None)
     if client is None:
         return "", "no model configured"
@@ -207,13 +214,23 @@ def run_test(src_root: str, test: str, python: str, patch: tuple[Finding, str] |
             return True, "passed"
         if r.returncode in (2, 3, 4, 5):  # interrupted, internal, usage, no tests
             return False, f"pytest could not run the test (exit {r.returncode})"
+        if r.returncode != 1 or "failed" not in r.stdout:  # not pytest reporting a failure
+            tail = (r.stderr or r.stdout).strip().splitlines()[-1:] or [""]
+            return False, f"could not run (exit {r.returncode}: {tail[0][:160]})"
         return False, "failed"
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
 
-def prove(triager, root: str, f: Finding, python: str | None = None) -> Proof:
+def resolve_python(python: str | None) -> str:
+    """An absolute interpreter path: the sandbox runs from another directory, so a relative
+    path (or a bare name found on PATH) would not start there."""
     python = python or sys.executable
+    return os.path.abspath(shutil.which(python) or python)
+
+
+def prove(triager, root: str, f: Finding, python: str | None = None) -> Proof:
+    python = resolve_python(python)
     try:
         test, explanation = ask_for_test(triager, root, f)
     except Exception as e:  # an API error on one finding should not stop the others

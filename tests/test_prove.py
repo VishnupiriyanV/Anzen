@@ -95,3 +95,14 @@ def test_sandbox_hides_secrets_and_network(tmp_path, monkeypatch):
                 pass
     ''')
     assert prove(FakeModel(probe), str(tmp_path), f, python=sys.executable).status == "proven"
+
+
+def test_relative_python_path_still_runs(tmp_path, monkeypatch):
+    import os
+    import sys
+
+    from anzen.prove import resolve_python
+    monkeypatch.chdir(os.path.dirname(sys.executable))
+    rel = os.path.join(".", os.path.basename(sys.executable))
+    assert resolve_python(rel) == os.path.abspath(sys.executable)
+    assert os.path.isabs(resolve_python("python3"))
