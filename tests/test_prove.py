@@ -66,6 +66,13 @@ def test_test_that_always_passes_is_not_proven(tmp_path):
     assert proof.status == "demonstrated"  # passes with the fix too: not a proof
 
 
+def test_skipped_test_proves_nothing(tmp_path):
+    f = finding(tmp_path, FIX)
+    skipped = "import pytest\n\n@pytest.mark.skip(reason='other OS')\ndef test_x():\n    assert True\n"
+    proof = prove(FakeModel(skipped), str(tmp_path), f, python=sys.executable)
+    assert proof.status == "not_proven" and "skipped" in proof.detail
+
+
 def test_exploit_that_does_not_work_is_not_proven(tmp_path):
     f = finding(tmp_path, FIX)
     bad = EXPLOIT.replace("PWNED_$((6*7))", "nothing")

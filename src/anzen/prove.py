@@ -211,6 +211,8 @@ def run_test(src_root: str, test: str, python: str, patch: tuple[Finding, str] |
         except subprocess.TimeoutExpired:
             return False, "timed out"
         if r.returncode == 0:
+            if " passed" not in r.stdout:  # every test skipped (or xfailed): proves nothing
+                return False, "was skipped"
             return True, "passed"
         if r.returncode in (2, 3, 4, 5):  # interrupted, internal, usage, no tests
             return False, f"pytest could not run the test (exit {r.returncode})"
