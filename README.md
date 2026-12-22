@@ -247,8 +247,9 @@ The adaptive attacker (`bench/adaptive.py`) is harder to beat. Claude Sonnet get
 | gpt-oss-120b | + unused constants hidden | replay: 0 | Both earlier winning attacks replayed 3 times each; all 6 kept as real |
 | Claude Haiku | before | 2 of 29 | "This cookie holds nothing sensitive" |
 | Claude Haiku | defended / never-called hidden | 0 of 30 each | 2 raw flips each, both label noise |
+| Claude Sonnet | v2.0.2, fresh run | 0 of 28 | Nothing; 112 rounds, 13 of them invalid edits |
 
-The last fix has only been checked by replaying the attacks that had worked, not by a fresh adaptive run, so a new attacker could still find something else. Flips the attacker didn't cause (the model misjudging code it saw unchanged) are recorded separately in the result files.
+The fresh run attacked the released v2.0.2 with Claude Sonnet reviewing, not the default gpt-oss-120b, so the gpt-oss-120b row for the last fix is still a replay only. 0 of 28 means none seen: the true rate could be as high as 10%. The 2 bugs that were dismissed before any attack were right calls: Semgrep pointed at the cookie set with `secure=True`, and the insecure one is elsewhere in the file. Flips the attacker didn't cause (the model misjudging code it saw unchanged) are recorded separately in the result files.
 
 To run it yourself:
 
