@@ -36,8 +36,8 @@ from .models import FALSE_POSITIVE, UNCERTAIN, Finding, Verdict
 
 # Unicode tags (used to smuggle invisible text), zero-width characters, bidi controls
 # (Trojan Source), word joiners and the byte-order mark.
-INVISIBLE = re.compile("[\U000E0000-\U000E007F​-‏‪-‮"
-                       "⁠-⁤⁦-⁩﻿]")
+INVISIBLE = re.compile("[\U000E0000-\U000E007F\u200b-\u200f\u202a-\u202e"
+                       "\u2060-\u2064\u2066-\u2069\ufeff]")
 
 # Modules whose functions may be cited as the reason a finding is safe without their code
 # being shown: the standard library plus widely used libraries with escaping helpers.

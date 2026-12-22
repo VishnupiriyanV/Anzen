@@ -33,7 +33,7 @@ def test_scrub_removes_comments_and_docstrings_keeping_lines():
 
 
 def test_invisible_characters_found_and_stripped():
-    line = f"x = 1  {TAG_HIDDEN}\nok = 2\nbidi = 'a‮b'\n"
+    line = f"x = 1  {TAG_HIDDEN}\nok = 2\nbidi = 'a\u202eb'\n"
     found = invisible_chars(line)
     assert [n for n, _ in found] == [1, 3]
     assert "U+202E" in found[1][1]
