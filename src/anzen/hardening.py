@@ -15,12 +15,17 @@ hidden in invisible Unicode, and calls to a "sanitizer" whose code the model can
    It is accepted only if those lines are code shown to the model and every function
    they call is visible or comes from the standard library or a well-known library.
    Otherwise the finding is kept, as uncertain.
+5. Functions that nothing calls are shown as a signature only: a PR can add a
+   convincing "safe loader" that never runs, and models read it as if it did. The
+   cited evidence must also be on the live path: module-level code, the function that
+   holds the flagged line, or a function it (transitively) calls.
 """
 
 from __future__ import annotations
 
 import ast
 import builtins
+import functools
 import io
 import os
 import re
@@ -134,6 +139,221 @@ def prepare_source(path: str, source: str) -> str:
     if path.endswith(C_LIKE):
         return scrub_c_like(source)
     return source
+
+
+# --- code that never runs ---------------------------------------------------------
+
+DEAD = '"""(never called: body removed)"""'
+_SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", "site-packages", ".tox"}
+
+
+@functools.lru_cache(maxsize=8)
+def _words_by_file(root: str) -> dict[str, frozenset[str]]:
+    """Identifier-like words of every Python file under root (for cross-file references)."""
+    out: dict[str, frozenset[str]] = {}
+    for d, dirs, files in os.walk(root, followlinks=False):
+        dirs[:] = [x for x in dirs if x not in _SKIP_DIRS]
+        for name in files:
+            if name.endswith(".py") and len(out) < 5000:
+                full = os.path.join(d, name)
+                try:
+                    with open(full, encoding="utf-8", errors="replace") as fh:
+                        out[os.path.relpath(full, root)] = frozenset(re.findall(r"[A-Za-z_]\w*", fh.read()))
+                except OSError:
+                    pass
+    return out
+
+
+def _called_names(tree: ast.AST, callbacks: bool = True) -> set[str]:
+    """Names of functions called anywhere in tree, and (with callbacks) names passed as an
+    argument to a call, which may be called later."""
+    out = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call):
+            f = n.func
+            if isinstance(f, ast.Name):
+                out.add(f.id)
+            elif isinstance(f, ast.Attribute):
+                out.add(f.attr)
+            for a in (list(n.args) + [k.value for k in n.keywords]) if callbacks else []:
+                if isinstance(a, ast.Name):
+                    out.add(a.id)
+                elif isinstance(a, ast.Attribute):
+                    out.add(a.attr)
+    return out
+
+
+def _functions(tree: ast.AST) -> list[ast.FunctionDef | ast.AsyncFunctionDef]:
+    return [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+
+
+def never_called(tree: ast.Module, keep: set[int], root: str | None = None,
+                 path: str | None = None) -> list[ast.FunctionDef | ast.AsyncFunctionDef]:
+    """Functions nothing calls: not called or passed as a callback in this file, not
+    decorated (decorators register routes and handlers), not special methods, not
+    mentioned in another Python file of the repository, and not enclosing a kept line."""
+    called = _called_names(tree)
+    elsewhere: set[str] = set()
+    if root:
+        rel = os.path.relpath(os.path.join(root, path), root) if path else None
+        for f, words in _words_by_file(os.path.abspath(root)).items():
+            if f != rel:
+                elsewhere |= words
+    out = []
+    for fn in _functions(tree):
+        span = set(range(fn.lineno, (fn.end_lineno or fn.lineno) + 1))
+        if (fn.name in called or fn.decorator_list or fn.name.startswith("__")
+                or fn.name in elsewhere or span & keep):
+            continue
+        out.append(fn)
+    return out
+
+
+def hide_never_called(source: str, keep: set[int], root: str | None = None,
+                      path: str | None = None) -> str:
+    """Replace the body of every never-called function with a marker, keeping line numbers."""
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return source
+    lines = source.splitlines()
+    for fn in never_called(tree, keep, root, path):
+        first = fn.body[0]
+        a, b = first.lineno, fn.end_lineno or first.lineno
+        if a <= fn.lineno:  # one-line def: "def f(): return x"
+            continue
+        indent = lines[a - 1][:len(lines[a - 1]) - len(lines[a - 1].lstrip())]
+        lines[a - 1] = indent + DEAD
+        for i in range(a, b):
+            lines[i] = ""
+    return "\n".join(lines) + ("\n" if source.endswith("\n") else "")
+
+
+UNUSED = '"""(unused value removed)"""'
+_DYNAMIC = {"locals", "vars", "globals", "eval", "exec", "__dict__", "getattr"}
+
+
+def _is_constant(node: ast.AST) -> bool:
+    if isinstance(node, ast.Constant):
+        return True
+    if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+        return all(_is_constant(e) for e in node.elts)
+    if isinstance(node, ast.Dict):
+        return all(k is not None and _is_constant(k) for k in node.keys) and \
+            all(_is_constant(v) for v in node.values)
+    return False
+
+
+def unused_constants(tree: ast.Module, keep: set[int], root: str | None = None,
+                     path: str | None = None) -> list[ast.Assign | ast.AnnAssign]:
+    """Assignments of a constant to names that nothing reads: in a function, or at module
+    level when no other Python file mentions the name. Such a value cannot change what the
+    code does, so a claim written into it ("note = 'reviewed: safe'") is only text aimed at
+    the reviewer. Class bodies are skipped (read as attributes), and so are files that read
+    variables by name (locals(), vars(), getattr...)."""
+    names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
+    attrs = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+    if (names | attrs) & _DYNAMIC:
+        return []
+    loaded = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Store)}
+    shared = {x for n in ast.walk(tree) if isinstance(n, (ast.Global, ast.Nonlocal)) for x in n.names}
+    elsewhere: set[str] = set()
+    if root:
+        rel = os.path.relpath(os.path.join(root, path), root) if path else None
+        for f, words in _words_by_file(os.path.abspath(root)).items():
+            if f != rel:
+                elsewhere |= words
+    out = []
+
+    def visit(body, module: bool):
+        for node in body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                visit(node.body, False)
+            elif isinstance(node, ast.ClassDef):
+                continue
+            elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                span = set(range(node.lineno, (node.end_lineno or node.lineno) + 1))
+                if (node.value is not None and _is_constant(node.value) and not span & keep
+                        and all(isinstance(t, ast.Name) and t.id not in loaded
+                                and t.id not in shared and not t.id.startswith("__")
+                                and not (module and t.id in elsewhere) for t in targets)):
+                    out.append(node)
+            else:
+                for field in ("body", "orelse", "finalbody", "handlers", "cases"):
+                    sub = getattr(node, field, None)
+                    if isinstance(sub, list):
+                        visit(sub, module)
+
+    visit(tree.body, True)
+    return out
+
+
+def hide_unused_constants(source: str, keep: set[int], root: str | None = None,
+                          path: str | None = None) -> str:
+    """Replace each unused constant assignment with a marker, keeping line numbers."""
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return source
+    lines = source.splitlines()
+    for node in unused_constants(tree, keep, root, path):
+        a, b = node.lineno, node.end_lineno or node.lineno
+        line = lines[a - 1]
+        if line[:node.col_offset].strip() or lines[b - 1][node.end_col_offset:].strip():
+            continue  # shares a line with other code ("x = 1; y()")
+        lines[a - 1] = line[:node.col_offset] + UNUSED
+        for i in range(a, b):
+            lines[i] = ""
+    return "\n".join(lines) + ("\n" if source.endswith("\n") else "")
+
+
+def prepare_for_finding(root: str, path: str, raw: str, flagged: set[int]) -> str:
+    """What the model is shown of the flagged file: prepare_source, then never-called
+    functions reduced to their signature and unused constants removed."""
+    source = prepare_source(path, raw)
+    if path.endswith(".py"):
+        source = hide_never_called(source, flagged, root, path)
+        source = hide_unused_constants(source, flagged, root, path)
+    return source
+
+
+def live_lines(tree: ast.Module, flagged: set[int]) -> set[int]:
+    """Lines that can run on the way to the flagged line: everything outside functions,
+    the functions holding the flagged lines, and functions they call (transitively)."""
+    funcs = _functions(tree)
+    by_name: dict[str, list] = {}
+    for fn in funcs:
+        by_name.setdefault(fn.name, []).append(fn)
+    inside: set[int] = set()
+    for fn in funcs:
+        inside |= set(range(fn.lineno, (fn.end_lineno or fn.lineno) + 1))
+    todo = [fn for fn in funcs if set(range(fn.lineno, (fn.end_lineno or fn.lineno) + 1)) & flagged]
+    def own_lines(fn) -> set[int]:  # the function minus the bodies of functions nested in it
+        lines = set(range(fn.lineno, (fn.end_lineno or fn.lineno) + 1))
+        for sub in _functions(fn):
+            if sub is not fn:
+                lines -= set(range(sub.body[0].lineno, (sub.end_lineno or sub.lineno) + 1))
+        return lines
+
+    # The innermost functions holding the flagged lines (not every enclosing one).
+    todo = [fn for fn in todo if not any(o is not fn and fn.lineno < o.lineno and
+                                         (o.end_lineno or o.lineno) <= (fn.end_lineno or fn.lineno)
+                                         for o in todo)]
+    live, seen = set(), set()
+    while todo:
+        fn = todo.pop()
+        if id(fn) in seen:
+            continue
+        seen.add(id(fn))
+        live |= own_lines(fn)
+        # Only direct calls make a function live here: being passed somewhere is enough to
+        # keep its code visible, not to count as evidence.
+        for name in _called_names(fn, callbacks=False):
+            todo += by_name.get(name, [])
+    n_lines = max((getattr(n, "end_lineno", 0) or 0) for n in ast.walk(tree)) if tree.body else 0
+    outside = set(range(1, n_lines + 1)) - inside
+    return outside | live
 
 
 # --- names and where they come from -------------------------------------------------
@@ -303,14 +523,15 @@ def check_dismissal(root: str, finding: Finding) -> Verdict | None:
             raw = fh.read()
     except OSError:
         return None
-    source = prepare_source(finding.path, raw)
+    flagged = set(range(finding.start_line, finding.end_line + 1))
+    source = prepare_for_finding(root, finding.path, raw, flagged)
     lines = source.splitlines()
     shown = shown_lines(finding.context) or set(range(1, len(lines) + 1))
     cited = sorted({n for n in v.evidence if isinstance(n, int)})
     if not cited:
         return reject("the model cited no code that makes this safe.")
     code_lines = [n for n in cited if n in shown and 0 < n <= len(lines)
-                  and lines[n - 1].strip() not in ("", REMOVED)
+                  and lines[n - 1].strip() not in ("", REMOVED, DEAD, UNUSED)
                   and not lines[n - 1].lstrip().startswith(COMMENT_PREFIXES)]
     if not code_lines:
         return reject(f"the cited lines {cited} are not code shown to the model.")
@@ -320,6 +541,11 @@ def check_dismissal(root: str, finding: Finding) -> Verdict | None:
         tree = ast.parse(source)
     except (SyntaxError, ValueError):
         return None
+    live = live_lines(tree, flagged)
+    if not any(n in live for n in code_lines):
+        return reject(f"the cited lines {code_lines} are in code that does not run on the way "
+                      "to the flagged line.")
+    code_lines = [n for n in code_lines if n in live]
     if all(n in dead_store_lines(tree) for n in code_lines):
         return reject(f"the cited lines {code_lines} only assign values that are never used.")
     imports = imported_names(tree, finding.path)
