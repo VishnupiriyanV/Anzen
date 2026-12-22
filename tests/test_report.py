@@ -43,3 +43,10 @@ def test_sarif_downgrades_false_positive_without_suppressing():
 def test_fence_survives_backticks_in_fix():
     c = inline_comments([make(1, fix="x = '```'")], {"a.py": {1}})[0]
     assert "````suggestion" in c["body"]
+
+
+def test_summary_says_when_no_model_checked():
+    f = make(10, verdict=UNCERTAIN)
+    assert "Semgrep only" in summary_markdown([f], triager="off", scope="s")
+    assert "could not be reached" in summary_markdown([f], triager="unavailable", scope="s")
+    assert "Semgrep only" not in summary_markdown([f], triager="groq:m", scope="s")

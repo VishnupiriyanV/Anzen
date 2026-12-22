@@ -44,7 +44,7 @@ jobs:
           api-key: ${{ secrets.GROQ_API_KEY }}   # free key: console.groq.com
 ```
 
-Without an API key (PRs from forks, for example, get no secrets), Anzen still posts Semgrep's findings, just untriaged.
+Without an API key (PRs from forks, for example, get no secrets), Anzen still posts Semgrep's findings, just untriaged. The summary comment says which it was: `Triage (groq:openai/gpt-oss-120b)` when a model checked the findings, or `Triage (off)` with a "Semgrep only" note when none did.
 
 ### Providers
 
