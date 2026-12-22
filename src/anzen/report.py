@@ -68,6 +68,12 @@ def summary_markdown(findings: list[Finding], *, triager: str, scope: str,
         lines.append(f"Semgrep reported **{len(findings)}** finding(s) in {scope}. "
                      f"Triage ({triager}): **{len(real)} likely real**, "
                      f"**{len(unsure)} need a human look**, {len(fp)} likely false positive.")
+        if triager == "off":
+            lines += ["", "> **Semgrep only: no model checked these findings.** Add an `api-key` "
+                      "to have a language model triage them."]
+        elif triager == "unavailable":
+            lines += ["", "> **Semgrep only: the model could not be reached** (check the API key "
+                      "and provider), so these findings are not triaged."]
         header = ["", "| Severity | Rule | Location | Why |", "|---|---|---|---|"]
         for title, items in ((VERDICT_LABEL[TRUE_POSITIVE], real),
                              (VERDICT_LABEL[UNCERTAIN], unsure)):
