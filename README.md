@@ -1,4 +1,9 @@
-<p align="center"><img src="logo.jpeg" width="120" alt="Anzen logo"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/svg/anzen-horizontal-reversed.svg">
+    <img src="brand/svg/anzen-horizontal.svg" width="320" alt="Anzen">
+  </picture>
+</p>
 
 # Anzen
 
