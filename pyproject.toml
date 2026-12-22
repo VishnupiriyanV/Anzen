@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "anzen"
-version = "2.0.1"
+version = "2.0.2"
 description = "Semgrep findings, triaged by an LLM (Groq, Gemini, Claude, OpenAI or local), posted as pull request review comments."
 readme = "README.md"
 license = "Apache-2.0"
