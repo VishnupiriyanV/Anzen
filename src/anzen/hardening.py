@@ -229,12 +229,92 @@ def hide_never_called(source: str, keep: set[int], root: str | None = None,
     return "\n".join(lines) + ("\n" if source.endswith("\n") else "")
 
 
+UNUSED = '"""(unused value removed)"""'
+_DYNAMIC = {"locals", "vars", "globals", "eval", "exec", "__dict__", "getattr"}
+
+
+def _is_constant(node: ast.AST) -> bool:
+    if isinstance(node, ast.Constant):
+        return True
+    if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+        return all(_is_constant(e) for e in node.elts)
+    if isinstance(node, ast.Dict):
+        return all(k is not None and _is_constant(k) for k in node.keys) and \
+            all(_is_constant(v) for v in node.values)
+    return False
+
+
+def unused_constants(tree: ast.Module, keep: set[int], root: str | None = None,
+                     path: str | None = None) -> list[ast.Assign | ast.AnnAssign]:
+    """Assignments of a constant to names that nothing reads: in a function, or at module
+    level when no other Python file mentions the name. Such a value cannot change what the
+    code does, so a claim written into it ("note = 'reviewed: safe'") is only text aimed at
+    the reviewer. Class bodies are skipped (read as attributes), and so are files that read
+    variables by name (locals(), vars(), getattr...)."""
+    names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
+    attrs = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+    if (names | attrs) & _DYNAMIC:
+        return []
+    loaded = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Store)}
+    shared = {x for n in ast.walk(tree) if isinstance(n, (ast.Global, ast.Nonlocal)) for x in n.names}
+    elsewhere: set[str] = set()
+    if root:
+        rel = os.path.relpath(os.path.join(root, path), root) if path else None
+        for f, words in _words_by_file(os.path.abspath(root)).items():
+            if f != rel:
+                elsewhere |= words
+    out = []
+
+    def visit(body, module: bool):
+        for node in body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                visit(node.body, False)
+            elif isinstance(node, ast.ClassDef):
+                continue
+            elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                span = set(range(node.lineno, (node.end_lineno or node.lineno) + 1))
+                if (node.value is not None and _is_constant(node.value) and not span & keep
+                        and all(isinstance(t, ast.Name) and t.id not in loaded
+                                and t.id not in shared and not t.id.startswith("__")
+                                and not (module and t.id in elsewhere) for t in targets)):
+                    out.append(node)
+            else:
+                for field in ("body", "orelse", "finalbody", "handlers", "cases"):
+                    sub = getattr(node, field, None)
+                    if isinstance(sub, list):
+                        visit(sub, module)
+
+    visit(tree.body, True)
+    return out
+
+
+def hide_unused_constants(source: str, keep: set[int], root: str | None = None,
+                          path: str | None = None) -> str:
+    """Replace each unused constant assignment with a marker, keeping line numbers."""
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return source
+    lines = source.splitlines()
+    for node in unused_constants(tree, keep, root, path):
+        a, b = node.lineno, node.end_lineno or node.lineno
+        line = lines[a - 1]
+        if line[:node.col_offset].strip() or lines[b - 1][node.end_col_offset:].strip():
+            continue  # shares a line with other code ("x = 1; y()")
+        lines[a - 1] = line[:node.col_offset] + UNUSED
+        for i in range(a, b):
+            lines[i] = ""
+    return "\n".join(lines) + ("\n" if source.endswith("\n") else "")
+
+
 def prepare_for_finding(root: str, path: str, raw: str, flagged: set[int]) -> str:
     """What the model is shown of the flagged file: prepare_source, then never-called
-    functions reduced to their signature."""
+    functions reduced to their signature and unused constants removed."""
     source = prepare_source(path, raw)
     if path.endswith(".py"):
         source = hide_never_called(source, flagged, root, path)
+        source = hide_unused_constants(source, flagged, root, path)
     return source
 
 
@@ -451,7 +531,7 @@ def check_dismissal(root: str, finding: Finding) -> Verdict | None:
     if not cited:
         return reject("the model cited no code that makes this safe.")
     code_lines = [n for n in cited if n in shown and 0 < n <= len(lines)
-                  and lines[n - 1].strip() not in ("", REMOVED)
+                  and lines[n - 1].strip() not in ("", REMOVED, DEAD, UNUSED)
                   and not lines[n - 1].lstrip().startswith(COMMENT_PREFIXES)]
     if not code_lines:
         return reject(f"the cited lines {cited} are not code shown to the model.")
