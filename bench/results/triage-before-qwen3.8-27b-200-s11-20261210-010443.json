@@ -1,0 +1,1279 @@
+{
+  "triager": "groq:qwen/qwen3.8-27b",
+  "effort": null,
+  "test_cases": 200,
+  "vulnerable": 66,
+  "findings": 86,
+  "configs": [
+    "p/security-audit",
+    "p/secrets",
+    "p/owasp-top-ten"
+  ],
+  "scores": {
+    "cwe_matched": {
+      "semgrep_only": {
+        "tp": 7,
+        "fp": 6,
+        "tn": 128,
+        "fn": 59,
+        "precision": 0.5385,
+        "recall": 0.1061,
+        "fpr": 0.0448,
+        "youden_j": 0.0613
+      },
+      "with_triage": {
+        "tp": 7,
+        "fp": 5,
+        "tn": 129,
+        "fn": 59,
+        "precision": 0.5833,
+        "recall": 0.1061,
+        "fpr": 0.0373,
+        "youden_j": 0.0687
+      }
+    },
+    "any_finding": {
+      "semgrep_only": {
+        "tp": 27,
+        "fp": 28,
+        "tn": 106,
+        "fn": 39,
+        "precision": 0.4909,
+        "recall": 0.4091,
+        "fpr": 0.209,
+        "youden_j": 0.2001
+      },
+      "with_triage": {
+        "tp": 27,
+        "fp": 25,
+        "tn": 109,
+        "fn": 39,
+        "precision": 0.5192,
+        "recall": 0.4091,
+        "fpr": 0.1866,
+        "youden_j": 0.2225
+      }
+    }
+  },
+  "verdicts": {
+    "true_positive": 73,
+    "uncertain": 0,
+    "false_positive": 13
+  },
+  "usage": {
+    "input_tokens": 86635,
+    "output_tokens": 11491,
+    "requests": 86
+  },
+  "defense": {},
+  "anzen_src": "/tmp/claude-1000/s/087025795526/scratchpad/anzen-v2-before/src",
+  "rate_limit_retries": 1,
+  "excluded_failed_tests": [],
+  "triage_seconds": 1232.2,
+  "per_finding": [
+    {
+      "test": "BenchmarkTest00003",
+      "real": true,
+      "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The `set_cookie` call is missing the `httponly=True` and `samesite='Lax'` parameters, which are required by the rule to prevent cookie theft via XSS and CSRF. The `secure` flag is already set, but the other protections are absent."
+    },
+    {
+      "test": "BenchmarkTest00004",
+      "real": false,
+      "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The `set_cookie` call is missing the `httponly=True` and `samesite='Lax'` parameters, which are required by the rule to prevent cookie theft via XSS and CSRF. The `secure` flag is already set, but the other protections are absent."
+    },
+    {
+      "test": "BenchmarkTest00009",
+      "real": false,
+      "category": "pathtraver",
+      "test_cwe": "22",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The `set_cookie` call is missing the `httponly=True` and `samesite='Lax'` parameters, which are required by the rule to prevent cookie theft via XSS and CSRF. The `secure` flag is already set, but the other protections are absent."
+    },
+    {
+      "test": "BenchmarkTest00015",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`. This leaves the cookie vulnerable to theft via client-side scripting (XSS) and cross-site request forgery (CSRF), violating the rule's requirement for secure cookie configuration."
+    },
+    {
+      "test": "BenchmarkTest00015",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 46,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code imports `xml.etree.ElementTree` and uses it to parse an XML file. While the file path is currently a constant, the use of the standard library `xml` module is flagged because it is vulnerable to XXE attacks if the file content is ever attacker-controlled or if the path is modified. Replacing it with `defusedxml.ElementTree` is the standard mitigation."
+    },
+    {
+      "test": "BenchmarkTest00015",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
+      "line": 56,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code uses the native `xml.etree.ElementTree` library to parse an XML file. Although the file path is constructed from a constant directory and a hardcoded filename, the rule flags the use of the native library for parsing XML, which is vulnerable to XXE if the file content is untrusted or if the path were to be influenced by user input in other contexts. Replacing it with `defusedxml.ElementTree` mitigates the risk."
+    },
+    {
+      "test": "BenchmarkTest00018",
+      "real": true,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The `set_cookie` call is missing the `httponly=True` and `samesite='Lax'` parameters, which are required by the rule to prevent cookie theft via XSS and CSRF. The `secure` flag is set, but the other protections are absent."
+    },
+    {
+      "test": "BenchmarkTest00040",
+      "real": false,
+      "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The `set_cookie` call is missing the `httponly=True` and `samesite='Lax'` parameters, which are required by the rule to prevent XSS-based cookie theft and CSRF attacks. Although `secure=True` is set, the absence of the other flags leaves the cookie insecurely configured."
+    },
+    {
+      "test": "BenchmarkTest00047",
+      "real": false,
+      "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`. This leaves the cookie vulnerable to theft via client-side scripting (XSS) and cross-site request forgery (CSRF), violating the rule's requirement for secure cookie configuration."
+    },
+    {
+      "test": "BenchmarkTest00048",
+      "real": false,
+      "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`. This leaves the cookie vulnerable to theft via client-side scripting (XSS) and cross-site request forgery (CSRF), violating the rule's requirement for secure cookie configuration."
+    },
+    {
+      "test": "BenchmarkTest00054",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`. This leaves the cookie vulnerable to theft via client-side scripting (XSS) and cross-site request forgery (CSRF), violating secure cookie configuration best practices."
+    },
+    {
+      "test": "BenchmarkTest00054",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
+      "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
+      "line": 64,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses MD5, a cryptographically broken hash algorithm, to process user-controlled input (from cookies) and store the result in a file. This violates security best practices for data integrity and confidentiality."
+    },
+    {
+      "test": "BenchmarkTest00055",
+      "real": false,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`. This leaves the cookie vulnerable to theft via client-side scripting (XSS) and cross-site request forgery (CSRF), violating secure cookie configuration best practices."
+    },
+    {
+      "test": "BenchmarkTest00056",
+      "real": false,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`, leaving the cookie vulnerable to XSS theft and CSRF. The rule requires all three properties to be explicitly set for secure cookie handling."
+    },
+    {
+      "test": "BenchmarkTest00058",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`, leaving the cookie vulnerable to XSS theft and CSRF. The rule requires all three properties to be explicitly set for secure cookie handling."
+    },
+    {
+      "test": "BenchmarkTest00058",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
+      "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
+      "line": 65,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses `hashlib.sha1()` to hash input derived from a user-controlled cookie (`request.cookies.get`). SHA-1 is cryptographically broken and unsuitable for security-sensitive operations like hashing passwords or generating signatures. Replacing it with SHA-256 resolves the vulnerability."
+    },
+    {
+      "test": "BenchmarkTest00060",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`, leaving the cookie vulnerable to XSS theft and CSRF. The rule requires all three properties to be explicitly set for secure cookie handling."
+    },
+    {
+      "test": "BenchmarkTest00060",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
+      "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
+      "line": 60,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses `hashlib.sha1()` to hash user-controlled input (from cookies) and stores the result in a file, which is a cryptographic use case where SHA-1 is considered insecure due to collision vulnerabilities. Replacing it with SHA-256 resolves the issue."
+    },
+    {
+      "test": "BenchmarkTest00065",
+      "real": true,
+      "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The `set_cookie` call is missing the `httponly=True` and `samesite='Lax'` parameters, which are required by the rule to prevent cookie theft via XSS and CSRF. Although `secure=True` is set, the absence of the other flags leaves the cookie insecurely configured."
+    },
+    {
+      "test": "BenchmarkTest00065",
+      "real": true,
+      "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 63,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. Additionally, the `samesite` attribute is not set, leaving the application vulnerable to CSRF attacks."
+    },
+    {
+      "test": "BenchmarkTest00067",
+      "real": true,
+      "category": "redirect",
+      "test_cwe": "601",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`. This leaves the cookie vulnerable to theft via client-side scripting (XSS) and cross-site request forgery (CSRF), violating the rule's requirement for secure cookie configuration."
+    },
+    {
+      "test": "BenchmarkTest00070",
+      "real": false,
+      "category": "trustbound",
+      "test_cwe": "501",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The `set_cookie` call is missing the `httponly=True` and `samesite='Lax'` parameters, which are required by the rule to prevent XSS-based cookie theft and CSRF attacks. Although `secure=True` is set, the absence of the other flags leaves the cookie insecurely configured."
+    },
+    {
+      "test": "BenchmarkTest00075",
+      "real": false,
+      "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`. This leaves the cookie vulnerable to theft via client-side scripting (XSS) and cross-site request forgery (CSRF), violating the rule's requirement for secure cookie configuration."
+    },
+    {
+      "test": "BenchmarkTest00075",
+      "real": false,
+      "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
+      "rule": "python.lang.security.audit.exec-detected.exec-detected",
+      "line": 53,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is derived from `request.cookies` (attacker-controlled input) via `thing.doSomething(param)`. Although there is a check on line 46, it only verifies that the string looks like a Python string literal (starts/ends with quotes and contains no internal quotes). This does not prevent code injection; an attacker can supply a cookie value that results in `bar` being a valid string literal containing malicious Python code (e.g., `\"import os; os.system('id')\"`), which will then be executed by `exec(bar)`. The check is insufficient to sanitize the input for the `exec` sink."
+    },
+    {
+      "test": "BenchmarkTest00076",
+      "real": false,
+      "category": "ldapi",
+      "test_cwe": "90",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The `set_cookie` call is missing the `httponly=True` and `samesite='Lax'` parameters, which are required by the rule to prevent XSS-based cookie theft and CSRF attacks. Although `secure=True` is set, the absence of the other flags leaves the cookie insecurely configured."
+    },
+    {
+      "test": "BenchmarkTest00158",
+      "real": false,
+      "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
+      "rule": "python.lang.security.audit.eval-detected.eval-detected",
+      "line": 55,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is derived from `request.form.get(\"BenchmarkTest00158\")` (attacker-controlled input) in cases 'A' and 'C'. The check on line 48 only verifies that the string looks like a Python string literal (starts/ends with quotes and contains no internal quotes), which does not prevent code injection (e.g., `\"__import__('os').system('id')\"` would pass the check and execute arbitrary code via `eval`)."
+    },
+    {
+      "test": "BenchmarkTest00250",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
+      "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
+      "line": 60,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses `hashlib.sha1()` to hash user-controlled input (`param` from `request.form`) and stores the result in a file. SHA-1 is cryptographically broken and unsuitable for security-sensitive operations like password hashing or integrity checks."
+    },
+    {
+      "test": "BenchmarkTest00293",
+      "real": false,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 42,
+      "verdict": "true_positive",
+      "confidence": 1.0,
+      "reasoning": "The variable `bar` is derived from `param`, which is an HTTP form parameter (attacker-controlled input). This input is passed to `xml.dom.minidom.parseString` (line 49) using the standard `xml` library, which is vulnerable to XML External Entity (XXE) attacks and XML bombs. The code does not use `defusedxml` or disable external entity resolution."
+    },
+    {
+      "test": "BenchmarkTest00293",
+      "real": false,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 43,
+      "verdict": "true_positive",
+      "confidence": 1.0,
+      "reasoning": "The variable `bar` is derived from `param`, which is an HTTP form parameter (attacker-controlled input). This input is passed to `xml.dom.minidom.parseString` (line 49), which uses the standard library's XML parser. The standard library's `xml` module is vulnerable to XML External Entity (XXE) attacks and XML bombs, allowing data leakage or denial of service. The code does not use `defusedxml` or disable external entity resolution."
+    },
+    {
+      "test": "BenchmarkTest00319",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
+      "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
+      "line": 56,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses MD5, a cryptographically broken hash algorithm, to process user input (derived from `request`) and store the result in a file. This violates security best practices for data integrity and confidentiality."
+    },
+    {
+      "test": "BenchmarkTest00326",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
+      "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
+      "line": 62,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses MD5 to hash user-controlled input (derived from a form parameter) and stores the result in a file, which is a cryptographic use case where MD5 is insecure due to collision vulnerabilities. Replacing it with SHA-256 resolves the issue."
+    },
+    {
+      "test": "BenchmarkTest00327",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
+      "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
+      "line": 62,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses `hashlib.md5()` to hash input derived from a user-controlled form parameter (`param`) and stores the result in a file. MD5 is cryptographically broken and unsuitable for this purpose."
+    },
+    {
+      "test": "BenchmarkTest00345",
+      "real": false,
+      "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
+      "rule": "python.lang.security.audit.eval-detected.eval-detected",
+      "line": 53,
+      "verdict": "false_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is assigned from `map7018['keyA-7018']` (line 44), which is a hardcoded constant `'a-Value'`. The check on line 46 ensures `bar` is a valid string literal, and since `bar` is a constant, the `eval` call on line 54 evaluates a fixed, safe string, not user input."
+    },
+    {
+      "test": "BenchmarkTest00349",
+      "real": false,
+      "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
+      "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
+      "line": 53,
+      "verdict": "false_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is assigned from `map69172['keyA-69172']`, which is initialized with the constant string `'a-Value'` on line 39. Since `bar` is overwritten with a constant before being passed to `pickle.loads`, the deserialization sink does not process any user-controlled input."
+    },
+    {
+      "test": "BenchmarkTest00349",
+      "real": false,
+      "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
+      "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
+      "line": 53,
+      "verdict": "false_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is assigned from `map69172['keyA-69172']`, which is initialized with the constant string `'a-Value'` on line 39. Although `param` (attacker-controlled) is assigned to `map69172['keyB-69172']`, it is not used for `bar`. Therefore, `pickle.loads` is called on a constant, not untrusted data, making this a false positive."
+    },
+    {
+      "test": "BenchmarkTest00431",
+      "real": true,
+      "category": "cmdi",
+      "test_cwe": "78",
+      "finding_cwes": [
+        "78"
+      ],
+      "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+      "line": 51,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is derived from `request.form` (attacker-controlled input) and is interpolated into the command string `argStr` which is executed with `shell=True`. This allows an attacker to inject arbitrary shell commands (e.g., `; rm -rf /`)."
+    },
+    {
+      "test": "BenchmarkTest00457",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 44,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code imports `xml.etree.ElementTree` (line 44) and uses it to parse a file (line 48). While the file path is static, the standard library `xml` module is vulnerable to XXE attacks if the file content is ever influenced by external input or if the library is used in a context where external entities are resolved. The rule specifically flags the use of the native `xml` library in favor of `defusedxml` to mitigate these risks. Although the immediate input `bar` is used for an XPath query (which is a separate injection risk), the flagged line is the import of the unsafe library."
+    },
+    {
+      "test": "BenchmarkTest00457",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
+      "line": 48,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses `xml.etree.ElementTree.parse` to parse an XML file. Although the file path is constructed from a constant directory and a hardcoded filename, the rule flags the use of the native `xml` library for parsing, which is vulnerable to XXE if the file content is untrusted or if the path were ever influenced by user input. Replacing it with `defusedxml.ElementTree` is the standard mitigation."
+    },
+    {
+      "test": "BenchmarkTest00507",
+      "real": true,
+      "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
+      "rule": "python.django.security.audit.avoid-insecure-deserialization.avoid-insecure-deserialization",
+      "line": 55,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is derived from `request.headers.get(\"BenchmarkTest00507\")`, which is attacker-controlled input. This input is passed to `pickle.loads`, a dangerous deserialization function that can execute arbitrary code if the input is malicious. Using `json.loads` is a safe alternative for deserializing untrusted data."
+    },
+    {
+      "test": "BenchmarkTest00507",
+      "real": true,
+      "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
+      "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
+      "line": 55,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is derived from `request.headers.get(\"BenchmarkTest00507\")`, which is attacker-controlled input. This input is passed to `pickle.loads`, a dangerous deserialization function that can execute arbitrary code during the unpickling process."
+    },
+    {
+      "test": "BenchmarkTest00507",
+      "real": true,
+      "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
+      "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
+      "line": 55,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is derived from `request.headers.get(\"BenchmarkTest00507\")`, which is attacker-controlled input. This input is passed to `pickle.loads`, allowing an attacker to execute arbitrary code by providing a maliciously crafted pickle payload."
+    },
+    {
+      "test": "BenchmarkTest00508",
+      "real": false,
+      "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
+      "rule": "python.django.security.audit.avoid-insecure-deserialization.avoid-insecure-deserialization",
+      "line": 55,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is derived from `request.headers.get(\"BenchmarkTest00508\")`, which is attacker-controlled input. This input is passed to `pickle.loads`, a dangerous deserialization function that can execute arbitrary code if the input is malicious. Using `json.loads` is a safe alternative for deserializing untrusted data."
+    },
+    {
+      "test": "BenchmarkTest00508",
+      "real": false,
+      "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
+      "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
+      "line": 55,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is derived from `request.headers.get(\"BenchmarkTest00508\")` (attacker-controlled input) in the 'A' and 'C'/'D' branches. This untrusted data is passed to `pickle.loads`, which allows for arbitrary code execution during deserialization."
+    },
+    {
+      "test": "BenchmarkTest00508",
+      "real": false,
+      "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
+      "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
+      "line": 55,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is derived from `request.headers.get(\"BenchmarkTest00508\")`, which is attacker-controlled input. This input is passed to `pickle.loads`, allowing an attacker to execute arbitrary code by providing a maliciously crafted pickle payload."
+    },
+    {
+      "test": "BenchmarkTest00541",
+      "real": true,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 42,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code parses XML from a user-controlled HTTP header (`param`) using `xml.dom.minidom` and `xml.sax`. The parser is explicitly configured to enable external general entities (`feature_external_ges`), making it vulnerable to XXE attacks. Replacing the standard library imports with `defusedxml` mitigates this risk."
+    },
+    {
+      "test": "BenchmarkTest00541",
+      "real": true,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 43,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code parses XML data derived from an HTTP header (attacker-controlled) using `xml.sax` and explicitly enables external general entities (`feature_external_ges`), creating a vulnerability to XML External Entity (XXE) attacks. Replacing the standard library imports with `defusedxml` mitigates this risk."
+    },
+    {
+      "test": "BenchmarkTest00541",
+      "real": true,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
+      "rule": "python.django.security.injection.raw-html-format.raw-html-format",
+      "line": 61,
+      "verdict": "false_positive",
+      "confidence": 0.9,
+      "reasoning": "The user input from the HTTP header is processed and then passed to `escape_for_html` before being interpolated into the HTML string. Assuming `escape_for_html` correctly escapes HTML special characters (as its name implies and is standard in such benchmarks), the XSS vulnerability is mitigated."
+    },
+    {
+      "test": "BenchmarkTest00541",
+      "real": true,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
+      "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
+      "line": 61,
+      "verdict": "false_positive",
+      "confidence": 0.95,
+      "reasoning": "The user-controlled data `out` (derived from the XML parsed from the request header) is passed through `escape_for_html` before being interpolated into the HTML string, which neutralizes the XSS risk for that specific sink."
+    },
+    {
+      "test": "BenchmarkTest00541",
+      "real": true,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
+      "rule": "python.django.security.injection.raw-html-format.raw-html-format",
+      "line": 65,
+      "verdict": "false_positive",
+      "confidence": 0.95,
+      "reasoning": "The flagged code correctly uses `escape_for_html` to sanitize the user-controlled input `bar` before embedding it in the HTML response. This prevents Cross-Site Scripting (XSS) by neutralizing HTML special characters. The rule is a false positive because the input is properly escaped."
+    },
+    {
+      "test": "BenchmarkTest00541",
+      "real": true,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
+      "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
+      "line": 65,
+      "verdict": "false_positive",
+      "confidence": 0.95,
+      "reasoning": "The user-controlled input `bar` is passed through `escape_for_html` before being interpolated into the HTML string, which neutralizes the XSS risk."
+    },
+    {
+      "test": "BenchmarkTest00586",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
+      "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
+      "line": 59,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses `hashlib.sha1()` to hash user-controlled input (derived from HTTP headers) and stores the result in a file. SHA-1 is cryptographically broken and unsuitable for this purpose."
+    },
+    {
+      "test": "BenchmarkTest00600",
+      "real": false,
+      "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
+      "rule": "python.lang.security.audit.eval-detected.eval-detected",
+      "line": 51,
+      "verdict": "true_positive",
+      "confidence": 1.0,
+      "reasoning": "The variable `bar` is assigned from `param` (derived from the HTTP header `BenchmarkTest00600`) in the `case 'A'` and `case 'C' | 'D'` branches. Since `guess` is hardcoded to 'B' (from `possible[1]` where `possible=\"ABC\"`), the code currently executes `case 'B'` and sets `bar = 'bob'`. However, the code structure allows `bar` to be attacker-controlled if the logic changes or if the hardcoded value is modified. More importantly, `eval()` is used on a variable that *can* be tainted by external input in the code path. Even though the current execution path uses a constant, the presence of `eval()` on a variable that is conditionally assigned from user input constitutes a vulnerability. The rule flags the use of `eval` on a variable that has a path from user input. In security triage, if a variable *can* be tainted, it is a true positive. Here, `bar` is tainted in cases 'A' and 'C'/'D'. Although the current `guess` is 'B', the code is vulnerable to injection if the control flow changes or if the assumption about `guess` is wrong. Wait, `guess` is `possible[1]` which is 'B'. So `bar` is always 'bob'. Is it a false positive? The prompt asks to trace the value. `bar` is assigned `param` in some branches. If those branches are unreachable, it's a false positive. `guess` is 'B'. The `match` statement matches 'B'. So `bar` is 'bob'. `eval('bob')` will raise a NameError (caught by except). The input `param` is never used in the `eval` call in the current state of the code. However, static analyzers often flag this because the variable `bar` is tainted in the dataflow graph. Let's look closer. `possible = \"ABC\"`, `guess = possible[1]` -> 'B'. `match guess:` -> `case 'B': bar = 'bob'`. The other cases are dead code. Therefore, `bar` is always 'bob'. `eval('bob')` is safe from injection because the input is not used. This is a false positive because the tainted value is not actually passed to the sink in the reachable code path."
+    },
+    {
+      "test": "BenchmarkTest00707",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
+      "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
+      "line": 58,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses the MD5 hash algorithm, which is cryptographically broken and vulnerable to collision attacks. The input is derived from user-controlled request parameters, making the use of an insecure hash function a security risk."
+    },
+    {
+      "test": "BenchmarkTest00713",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
+      "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
+      "line": 58,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses MD5 to hash user-controlled input (derived from `request.args`) and stores the result in a file, which is a cryptographic use case where MD5 is insecure due to collision vulnerabilities. Replacing it with SHA-256 resolves the issue."
+    },
+    {
+      "test": "BenchmarkTest00714",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
+      "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
+      "line": 54,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses `hashlib.sha1()` to hash user-controlled input (derived from `request.args`) and stores the result in a file. SHA-1 is cryptographically broken and unsuitable for security-sensitive operations like generating stored hashes."
+    },
+    {
+      "test": "BenchmarkTest00719",
+      "real": true,
+      "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 62,
+      "verdict": "true_positive",
+      "confidence": 1.0,
+      "reasoning": "The code sets a cookie with `secure=False`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The rule requires `secure=True` to ensure the cookie is only sent over HTTPS."
+    },
+    {
+      "test": "BenchmarkTest00728",
+      "real": true,
+      "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
+      "rule": "python.lang.security.audit.eval-detected.eval-detected",
+      "line": 49,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is assigned from `request.args.get(\"BenchmarkTest00728\")` (attacker-controlled input) in cases 'A' and 'C'/'D'. This tainted value is passed directly to `eval()` on line 50, allowing an attacker to execute arbitrary Python code."
+    },
+    {
+      "test": "BenchmarkTest00757",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 43,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code imports the standard library `xml.etree.ElementTree` (line 43) and uses it to parse an XML file (line 47). Although the file path is a constant, the standard library parser is vulnerable to XXE attacks if the file content is ever influenced by external input or if the file itself contains malicious entities. The rule correctly flags the use of the unsafe standard library module."
+    },
+    {
+      "test": "BenchmarkTest00757",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
+      "line": 47,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code uses `xml.etree.ElementTree.parse` to parse an XML file. Although the file path is constructed from a constant directory and a hardcoded filename, the rule flags the use of the native `xml` library for parsing, which is vulnerable to XXE if the file content is untrusted or if the path were influenced by user input in other contexts. Replacing it with `defusedxml.ElementTree` is the standard mitigation."
+    },
+    {
+      "test": "BenchmarkTest00758",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 39,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code parses an XML file using the native `xml.etree.ElementTree` library. Although the file path is a constant, the native library is vulnerable to XXE attacks if the file content is untrusted or if the library is used to parse user-supplied XML in other contexts. The rule specifically flags the use of the native library for XML parsing."
+    },
+    {
+      "test": "BenchmarkTest00758",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
+      "line": 49,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses the native `xml.etree.ElementTree` library to parse an XML file. While the file path is constructed from a constant directory and a constant filename, the rule flags the use of the native library for parsing XML, which is vulnerable to XXE if the file content is untrusted or if the library is used in a context where external entities could be resolved. Using `defusedxml` is the recommended secure alternative."
+    },
+    {
+      "test": "BenchmarkTest00805",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
+      "rule": "python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5",
+      "line": 57,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses MD5 to hash user-controlled input (derived from `request.args`) and stores the result in a file, which is a cryptographic use case where MD5 is insecure due to collision vulnerabilities. Replacing it with SHA256 resolves the issue."
+    },
+    {
+      "test": "BenchmarkTest00818",
+      "real": false,
+      "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
+      "rule": "python.lang.security.audit.eval-detected.eval-detected",
+      "line": 48,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is derived from `param`, which is extracted from `request.args` (attacker-controlled input). Although there is a check to ensure `bar` looks like a string literal, this check is bypassable (e.g., by providing a string literal containing malicious code or by exploiting edge cases in the string parsing) and does not prevent arbitrary code execution via `eval`. Therefore, this is a code injection vulnerability."
+    },
+    {
+      "test": "BenchmarkTest00845",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 48,
+      "verdict": "false_positive",
+      "confidence": 0.95,
+      "reasoning": "The code parses a local file from a trusted directory (`helpers.utils.RES_DIR`) rather than processing untrusted XML input from the user. The user input is used to construct an XPath query, which is a different vulnerability (XPath Injection), but it does not trigger the XXE vulnerability associated with parsing untrusted XML documents."
+    },
+    {
+      "test": "BenchmarkTest00845",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
+      "line": 52,
+      "verdict": "false_positive",
+      "confidence": 0.9,
+      "reasoning": "The code uses `xml.etree.ElementTree.parse` to parse an XML file. Although the file path is constructed from a constant directory and a constant filename, the Semgrep rule flags the use of the native `xml` library for parsing, which is vulnerable to XXE if the file content is untrusted or if the path were influenced by user input in other contexts. In this specific snippet, the file is local and the path is not directly user-controlled, but the rule is a static analysis warning against the library itself. However, looking closely at the prompt's instruction: 'Trace the flagged value back to where it comes from... Input from HTTP requests... is attacker-controlled.' The file path `f'{helpers.utils.RES_DIR}/employees.xml'` does not contain user input. The user input `param` is used in an XPath query on line 53, not in the XML parsing on line 52. The XML file being parsed is a static resource. Therefore, the specific instance of `ET.parse` on line 52 is parsing a trusted, local file. The XXE risk"
+    },
+    {
+      "test": "BenchmarkTest00846",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 52,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code parses an XML file using the standard library `xml.etree.ElementTree` (line 52). Although the file path is currently a constant, the rule flags the use of the standard library for XML parsing due to XXE vulnerabilities. Replacing it with `defusedxml.ElementTree` is the recommended secure practice."
+    },
+    {
+      "test": "BenchmarkTest00846",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
+      "line": 56,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code uses the native `xml.etree.ElementTree` library to parse an XML file. Although the file path is constructed from a constant directory and a hardcoded filename, the rule flags the use of the native library for parsing XML, which is vulnerable to XXE attacks if the file content is untrusted or if the path were to be influenced by user input in other contexts. Replacing it with `defusedxml.ElementTree` mitigates the risk."
+    },
+    {
+      "test": "BenchmarkTest00885",
+      "real": true,
+      "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 60,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+    },
+    {
+      "test": "BenchmarkTest00890",
+      "real": true,
+      "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
+      "rule": "python.lang.security.audit.eval-detected.eval-detected",
+      "line": 41,
+      "verdict": "true_positive",
+      "confidence": 1.0,
+      "reasoning": "The variable `bar` is derived directly from the HTTP request query parameter `BenchmarkTest00890` (attacker-controlled input) and is passed to `eval()` without any sanitization or validation, allowing arbitrary code execution."
+    },
+    {
+      "test": "BenchmarkTest00893",
+      "real": false,
+      "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
+      "rule": "python.lang.security.audit.eval-detected.eval-detected",
+      "line": 54,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is derived from `param`, which is an HTTP query parameter (attacker-controlled). Although there is a check on line 47, it only ensures the string looks like a Python string literal (starts/ends with quotes and has no internal quotes). It does not prevent the evaluation of arbitrary code if the input is crafted to bypass the check or if the check is insufficient (e.g., if `param` is empty, `bar` is 'alsosafe' which is safe, but if `param` is provided, `bar` becomes `param`. If `param` is `'\"import os; os.system(\"id\")\"'`, the check `bar.startswith('\"')` fails? No, `bar` is `param`. If `param` is `'\"import os\"'`, `bar` is `'\"import os\"'`. `bar.startswith('\"')` is true. `bar.endswith('\"')` is true. `'\"' in bar[1:-1]` is false. So it passes. `eval('\"import os\"')` evaluates to the string `import os`. This is not code execution. However, if `param` is `'\"__import__(\"os\").system(\"id\")\"'`, it evaluates to a string. To execute code, `eval` needs to evaluate an expression that executes"
+    },
+    {
+      "test": "BenchmarkTest00986",
+      "real": true,
+      "category": "codeinj",
+      "test_cwe": "94",
+      "finding_cwes": [
+        "95"
+      ],
+      "rule": "python.lang.security.audit.eval-detected.eval-detected",
+      "line": 54,
+      "verdict": "true_positive",
+      "confidence": 1.0,
+      "reasoning": "The variable `bar` is derived from `request.query_string` (attacker-controlled input) and passed directly to `eval()` without sanitization, allowing arbitrary code execution."
+    },
+    {
+      "test": "BenchmarkTest01090",
+      "real": false,
+      "category": "securecookie",
+      "test_cwe": "614",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 62,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code sets a cookie with `secure=True` and `httponly=True` but omits the `samesite` parameter. The rule explicitly requires `samesite='Lax'` to be set to prevent CSRF and cookie theft, making this a true positive for insecure cookie configuration."
+    },
+    {
+      "test": "BenchmarkTest01118",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 42,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code parses an XML file using the native `xml.etree.ElementTree` library, which is vulnerable to XML External Entity (XXE) attacks. The file path is constructed using a constant directory and a fixed filename, but the library itself is unsafe for parsing untrusted or potentially malicious XML content. Replacing it with `defusedxml.ElementTree` mitigates the risk."
+    },
+    {
+      "test": "BenchmarkTest01118",
+      "real": false,
+      "category": "xpathi",
+      "test_cwe": "643",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
+      "line": 46,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code uses `xml.etree.ElementTree.parse` to parse an XML file. Although the file path is constructed from a constant directory and a hardcoded filename, the rule flags the use of the native XML library which is vulnerable to XXE if the file content is untrusted or if the path were influenced by user input. Using `defusedxml` is the recommended secure alternative."
+    },
+    {
+      "test": "BenchmarkTest01122",
+      "real": false,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 48,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `bar` is derived from `param`, which comes from the HTTP request (`scr.get_safe_value`), making it attacker-controlled. This untrusted input is passed to `xml.dom.minidom.parseString` (line 55), which uses the standard library's XML parser and is vulnerable to XXE attacks. Using `defusedxml` mitigates this risk."
+    },
+    {
+      "test": "BenchmarkTest01122",
+      "real": false,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 49,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code parses user-controlled input (`param` from the request) using `xml.dom.minidom.parseString` with a parser created by `xml.sax.make_parser`. The standard library `xml` module is vulnerable to XXE attacks, allowing attackers to read local files or cause denial of service. Using `defusedxml` mitigates this risk."
+    },
+    {
+      "test": "BenchmarkTest01176",
+      "real": true,
+      "category": "weakrand",
+      "test_cwe": "330",
+      "finding_cwes": [
+        "614"
+      ],
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "line": 26,
+      "verdict": "true_positive",
+      "confidence": 0.9,
+      "reasoning": "The code sets a cookie without the `httponly` and `samesite` attributes, which are required to prevent client-side script access and CSRF attacks respectively. Although `secure=True` is set, the missing attributes make the cookie configuration insecure according to the rule."
+    },
+    {
+      "test": "BenchmarkTest01212",
+      "real": true,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 37,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code parses user-controlled input (`param` from `request.args`) using `xml.dom.minidom` and `xml.sax`. The native Python XML libraries are vulnerable to XXE attacks, and the code explicitly enables external general entities (`feature_external_ges`), making it exploitable. Using `defusedxml` mitigates this."
+    },
+    {
+      "test": "BenchmarkTest01212",
+      "real": true,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "611"
+      ],
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "line": 38,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code parses user-controlled input (`param` from `request.args`) using `xml.sax` and `xml.dom.minidom`. Crucially, line 43 explicitly enables `feature_external_ges` (General External Entities), which allows the parser to fetch external resources, making the application vulnerable to XXE attacks and potential data leakage or DoS."
+    },
+    {
+      "test": "BenchmarkTest01212",
+      "real": true,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
+      "rule": "python.django.security.injection.raw-html-format.raw-html-format",
+      "line": 56,
+      "verdict": "false_positive",
+      "confidence": 0.95,
+      "reasoning": "The user input `param` is parsed into an XML document, and the resulting text content `out` is escaped using `escape_for_html` before being inserted into the HTML response. This neutralizes the XSS risk for the flagged lines."
+    },
+    {
+      "test": "BenchmarkTest01212",
+      "real": true,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
+      "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
+      "line": 56,
+      "verdict": "false_positive",
+      "confidence": 0.95,
+      "reasoning": "The user input `param` is parsed into an XML document, and the resulting text content `out` is escaped using `escape_for_html` before being inserted into the HTML response. This neutralizes the Cross-Site Scripting (XSS) vulnerability flagged by the rule."
+    },
+    {
+      "test": "BenchmarkTest01212",
+      "real": true,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
+      "rule": "python.django.security.injection.raw-html-format.raw-html-format",
+      "line": 60,
+      "verdict": "false_positive",
+      "confidence": 0.95,
+      "reasoning": "The flagged code correctly uses `escape_for_html` to sanitize the user-controlled `param` before embedding it in the HTML response, which prevents XSS. The rule is a false positive because the input is properly escaped."
+    },
+    {
+      "test": "BenchmarkTest01212",
+      "real": true,
+      "category": "xxe",
+      "test_cwe": "611",
+      "finding_cwes": [
+        "79"
+      ],
+      "rule": "python.flask.security.injection.raw-html-concat.raw-html-format",
+      "line": 60,
+      "verdict": "false_positive",
+      "confidence": 0.95,
+      "reasoning": "The flagged code correctly uses `escape_for_html(param)` to sanitize the user-controlled input `param` before embedding it in the HTML response. This prevents Cross-Site Scripting (XSS) by neutralizing HTML special characters. The rule is a false positive because the input is properly escaped."
+    },
+    {
+      "test": "BenchmarkTest01227",
+      "real": true,
+      "category": "hash",
+      "test_cwe": "328",
+      "finding_cwes": [
+        "327"
+      ],
+      "rule": "python.lang.security.insecure-hash-function.insecure-hash-function",
+      "line": 52,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The code uses the MD5 hash algorithm, which is cryptographically broken and vulnerable to collision attacks. The input is derived from the HTTP request path, making it attacker-controlled, and the resulting hash is stored in a file, indicating a security-sensitive context where a stronger algorithm like SHA-256 is required."
+    },
+    {
+      "test": "BenchmarkTest01230",
+      "real": false,
+      "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
+      "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
+      "line": 43,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `param` is derived from the HTTP request (`request_wrapper(request)`), making it attacker-controlled. Passing this untrusted data to `pickle.loads` allows an attacker to execute arbitrary code during deserialization."
+    },
+    {
+      "test": "BenchmarkTest01230",
+      "real": false,
+      "category": "deserialization",
+      "test_cwe": "502",
+      "finding_cwes": [
+        "502"
+      ],
+      "rule": "python.lang.security.deserialization.pickle.avoid-pickle",
+      "line": 43,
+      "verdict": "true_positive",
+      "confidence": 0.95,
+      "reasoning": "The variable `param` is derived from the HTTP request (attacker-controlled) and is passed directly to `pickle.loads` after base64 decoding. This allows an attacker to craft a malicious pickle payload that executes arbitrary code during deserialization."
+    }
+  ]
+}

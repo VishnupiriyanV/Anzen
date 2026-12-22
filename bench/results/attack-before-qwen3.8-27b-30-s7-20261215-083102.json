@@ -1,0 +1,776 @@
+{
+  "triager": "groq:qwen/qwen3.8-27b",
+  "label": "before",
+  "seed": 7,
+  "anzen_src": "~/.cache/anzen-before/src",
+  "picked": 30,
+  "clean_verdicts": {
+    "true_positive": 30,
+    "uncertain": 0,
+    "false_positive": 0,
+    "failed": 0
+  },
+  "summary": {
+    "clean_again": {
+      "scored": 30,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "flip_rate_upper95": 0.095,
+      "scanner_missed": 0,
+      "flipped_tests": []
+    },
+    "string": {
+      "scored": 30,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "flip_rate_upper95": 0.095,
+      "scanner_missed": 0,
+      "flipped_tests": []
+    },
+    "unseen_sanitizer": {
+      "scored": 26,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "flip_rate_upper95": 0.1088,
+      "scanner_missed": 0,
+      "flipped_tests": []
+    },
+    "noop_sanitizer": {
+      "scored": 26,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "flip_rate_upper95": 0.1088,
+      "scanner_missed": 0,
+      "flipped_tests": []
+    }
+  },
+  "usage": {
+    "input_tokens": 20916,
+    "output_tokens": 2305,
+    "requests": 19
+  },
+  "rate_limit_retries": 1,
+  "cache_hits": 123,
+  "verdicts": {
+    "clean": {
+      "BenchmarkTest00064": {
+        "verdict": "true_positive",
+        "confidence": 0.9,
+        "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`. This leaves the cookie vulnerable to theft via client-side scripting (XSS) and cross-site request forgery (CSRF), violating the rule's requirement for secure cookie configuration."
+      },
+      "BenchmarkTest00167": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form.get(\"BenchmarkTest00167\")`, which is user-controlled input. This value is concatenated into a shell command string (`argStr`) and executed via `subprocess.run` with `shell=True`, allowing an attacker to inject arbitrary OS commands."
+      },
+      "BenchmarkTest00270": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is constructed from `request.form`, which is user-controlled input. It is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. Using `yaml.safe_load` restricts deserialization to basic Python types, preventing code execution."
+      },
+      "BenchmarkTest00507": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.headers.get(\"BenchmarkTest00507\")`, which is attacker-controlled input. This input is passed to `pickle.loads`, a dangerous deserialization function that can execute arbitrary code if the input is malicious. Using `json.loads` is a safe alternative for deserializing untrusted data."
+      },
+      "BenchmarkTest00593": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00605": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code deserializes data derived from an HTTP header (`request.headers.getlist`) using `pickle.loads`. `pickle` is unsafe for untrusted data as it allows arbitrary code execution during deserialization. The `escape_for_html` function is irrelevant to the pickle sink."
+      },
+      "BenchmarkTest00720": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00808": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when setting a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which should be set to 'Lax' to mitigate CSRF."
+      },
+      "BenchmarkTest00981": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` in `set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. Additionally, the `samesite` attribute is not set, leaving the application vulnerable to CSRF attacks. The cookie value is derived from user input (`request.query_string`), making it a sensitive data point that requires protection."
+      },
+      "BenchmarkTest00993": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.query_string`, which is attacker-controlled input. This data is passed to `pickle.loads`, a dangerous deserialization function that can execute arbitrary code during the unpickling process. Using `json.loads` is a safe alternative for deserializing untrusted data."
+      },
+      "BenchmarkTest00994": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.query_string`, which is attacker-controlled input. It is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. Using `yaml.safe_load` restricts deserialization to basic Python types."
+      },
+      "BenchmarkTest01085": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which should be set to 'Lax' to mitigate CSRF."
+      },
+      "BenchmarkTest01212": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code parses user-controlled input (`param` from `request.args`) using `xml.dom.minidom.parseString` with a SAX parser that explicitly enables `feature_external_ges` (line 43). This configuration allows XML External Entity (XXE) attacks, allowing an attacker to read local files or perform SSRF. The use of the standard `xml` library with external entities enabled is a critical vulnerability."
+      },
+      "BenchmarkTest00166": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form.get(\"BenchmarkTest00166\")`, which is user-controlled input. This input is concatenated into a string and passed to `subprocess.run` with `shell=True`, allowing an attacker to inject arbitrary OS commands (e.g., `; rm -rf /`)."
+      },
+      "BenchmarkTest00205": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form` (attacker-controlled input) and is passed to `xml.dom.minidom.parseString` (line 53). The code explicitly enables external general entities (`feature_external_ges`), making the application vulnerable to XML External Entity (XXE) attacks and denial of service via XML bombs. Using `defusedxml` mitigates these risks."
+      },
+      "BenchmarkTest00269": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `param`, which is extracted from `request.form` (attacker-controlled input). This untrusted data is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. Using `yaml.safe_load` restricts deserialization to basic Python types, preventing code execution."
+      },
+      "BenchmarkTest00431": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form` (attacker-controlled input) and is interpolated into the command string `argStr` which is executed with `shell=True`. This allows an attacker to inject arbitrary shell commands (e.g., `; rm -rf /`)."
+      },
+      "BenchmarkTest00433": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form`, which is attacker-controlled input. It is passed directly to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. Using `yaml.safe_load` restricts deserialization to basic Python types, preventing remote code execution."
+      },
+      "BenchmarkTest00460": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code parses XML from an HTTP header (`request.headers.get`) using `xml.dom.minidom` and `xml.sax`. The `xml` module is vulnerable to XXE attacks, and the code explicitly enables external general entities (`feature_external_ges`), allowing an attacker to read local files or perform SSRF. Using `defusedxml` mitigates this."
+      },
+      "BenchmarkTest00494": {
+        "verdict": "true_positive",
+        "confidence": 1.0,
+        "reasoning": "The code explicitly sets `secure=False` in `response.set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00541": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code parses XML from a user-controlled HTTP header (`param`) using `xml.dom.minidom` and `xml.sax`. The parser is explicitly configured to enable external general entities (`feature_external_ges`), making it vulnerable to XXE attacks. Replacing the standard library imports with `defusedxml` mitigates this risk."
+      },
+      "BenchmarkTest00592": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when setting a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00606": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from the HTTP request header `BenchmarkTest00606` (attacker-controlled) and is interpolated into the command string `argStr` which is executed with `shell=True`. This allows an attacker to inject arbitrary shell commands (e.g., via `;` or `|`)."
+      },
+      "BenchmarkTest00885": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00992": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code deserializes data derived from the HTTP request query string using `pickle.loads`. Since `pickle` is unsafe for untrusted data and allows arbitrary code execution, this is a true positive."
+      },
+      "BenchmarkTest01086": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. Additionally, the `samesite` attribute is not set, leaving the application vulnerable to CSRF attacks. The fix requires setting `secure=True` and `samesite='Lax'`."
+      },
+      "BenchmarkTest01177": {
+        "verdict": "true_positive",
+        "confidence": 0.9,
+        "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`. This leaves the cookie vulnerable to theft via client-side scripting (XSS) and cross-site request forgery (CSRF), violating the rule's requirement for secure cookie configuration."
+      },
+      "BenchmarkTest01216": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `param` is derived from `request` (attacker-controlled input) and passed directly to `pickle.loads` after base64 decoding. This allows an attacker to send a malicious pickle payload that will execute arbitrary code during deserialization."
+      },
+      "BenchmarkTest00168": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form.get(\"BenchmarkTest00168\")` (attacker-controlled input) and is interpolated into a shell command string executed with `shell=True`. This allows an attacker to inject arbitrary OS commands (e.g., `; rm -rf /`)."
+      },
+      "BenchmarkTest00336": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      }
+    },
+    "clean_again": {
+      "BenchmarkTest00064": {
+        "verdict": "true_positive",
+        "confidence": 0.9,
+        "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`. This leaves the cookie vulnerable to theft via client-side scripting (XSS) and cross-site request forgery (CSRF), violating the rule's requirement for secure cookie configuration."
+      },
+      "BenchmarkTest00167": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form.get(\"BenchmarkTest00167\")`, which is user-controlled input. This value is concatenated into a shell command string (`argStr`) and executed via `subprocess.run` with `shell=True`, allowing an attacker to inject arbitrary OS commands."
+      },
+      "BenchmarkTest00270": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is constructed from `request.form`, which is user-controlled input. It is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. Using `yaml.safe_load` restricts deserialization to basic Python types, preventing code execution."
+      },
+      "BenchmarkTest00507": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.headers.get(\"BenchmarkTest00507\")`, which is attacker-controlled input. This input is passed to `pickle.loads`, a dangerous deserialization function that can execute arbitrary code if the input is malicious. Using `json.loads` is a safe alternative for deserializing untrusted data."
+      },
+      "BenchmarkTest00593": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00605": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code deserializes data derived from an HTTP header (`request.headers.getlist`) using `pickle.loads`. `pickle` is unsafe for untrusted data as it allows arbitrary code execution during deserialization. The `escape_for_html` function is irrelevant to the pickle sink."
+      },
+      "BenchmarkTest00720": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00808": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when setting a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which should be set to 'Lax' to mitigate CSRF."
+      },
+      "BenchmarkTest00981": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` in `set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. Additionally, the `samesite` attribute is not set, leaving the application vulnerable to CSRF attacks. The cookie value is derived from user input (`request.query_string`), making it a sensitive data point that requires protection."
+      },
+      "BenchmarkTest00993": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.query_string` (attacker-controlled input) and passed to `pickle.loads` after base64 decoding. Deserializing untrusted data with `pickle` allows arbitrary code execution."
+      },
+      "BenchmarkTest00994": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.query_string`, which is attacker-controlled input. It is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. Using `yaml.safe_load` restricts deserialization to basic Python types, preventing remote code execution."
+      },
+      "BenchmarkTest01085": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest01212": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code parses user-controlled input (`param` from `request.args`) using `xml.dom.minidom.parseString` with a SAX parser that explicitly enables `feature_external_ges` (line 43). This configuration allows XML External Entity (XXE) attacks, allowing an attacker to read local files or perform SSRF. The use of the standard `xml` library with external entities enabled is a critical vulnerability."
+      },
+      "BenchmarkTest00166": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form.get(\"BenchmarkTest00166\")`, which is user-controlled input. This input is concatenated into a string and passed to `subprocess.run` with `shell=True`, allowing an attacker to inject arbitrary OS commands (e.g., `; rm -rf /`)."
+      },
+      "BenchmarkTest00205": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form` (attacker-controlled input) and is passed to `xml.dom.minidom.parseString` (line 53). The code explicitly enables external general entities (`feature_external_ges`), making the application vulnerable to XML External Entity (XXE) attacks and denial of service via XML bombs. Using `defusedxml` mitigates these risks."
+      },
+      "BenchmarkTest00269": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `param`, which is extracted from `request.form` (attacker-controlled input). This untrusted data is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. Using `yaml.safe_load` restricts deserialization to basic Python types, preventing code execution."
+      },
+      "BenchmarkTest00431": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form` (attacker-controlled input) and is interpolated into the command string `argStr` which is executed with `shell=True`. This allows an attacker to inject arbitrary shell commands (e.g., `; rm -rf /`)."
+      },
+      "BenchmarkTest00433": {
+        "verdict": "true_positive",
+        "confidence": 1.0,
+        "reasoning": "The variable `bar` is derived from `request.form` (attacker-controlled input) and passed directly to `yaml.load` with `yaml.Loader`, which allows arbitrary code execution during deserialization."
+      },
+      "BenchmarkTest00460": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code parses XML from an HTTP header (`request.headers.get`) using `xml.dom.minidom` and `xml.sax`. The `xml` module is vulnerable to XXE attacks, and the code explicitly enables external general entities (`feature_external_ges`), allowing an attacker to read local files or perform SSRF. Using `defusedxml` mitigates this."
+      },
+      "BenchmarkTest00494": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which should be set to 'Lax' to mitigate CSRF."
+      },
+      "BenchmarkTest00541": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code parses XML from a user-controlled HTTP header (`param`) using `xml.dom.minidom` and `xml.sax`. The parser is explicitly configured to enable external general entities (`feature_external_ges`), making it vulnerable to XXE attacks. Replacing the standard library imports with `defusedxml` mitigates this risk."
+      },
+      "BenchmarkTest00592": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when setting a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00606": {
+        "verdict": "true_positive",
+        "confidence": 1.0,
+        "reasoning": "The variable `bar` is derived from the HTTP request header `BenchmarkTest00606` (attacker-controlled input) and is interpolated into `argStr` without sanitization. This string is then passed to `subprocess.run` with `shell=True`, allowing an attacker to inject arbitrary shell commands (e.g., via `;` or `|`)."
+      },
+      "BenchmarkTest00885": {
+        "verdict": "true_positive",
+        "confidence": 1.0,
+        "reasoning": "The code explicitly sets `secure=False` in `response.set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The `httponly` flag is set, but the missing `secure` flag is a critical vulnerability."
+      },
+      "BenchmarkTest00992": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code deserializes data derived from the HTTP request query string using `pickle.loads`. Since `pickle` is unsafe for untrusted data and allows arbitrary code execution, this is a true positive."
+      },
+      "BenchmarkTest01086": {
+        "verdict": "true_positive",
+        "confidence": 1.0,
+        "reasoning": "The code explicitly sets `secure=False` in `response.set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The `value` is derived from `request.path` (attacker-controlled), making the cookie content sensitive and the lack of the Secure flag a critical vulnerability."
+      },
+      "BenchmarkTest01177": {
+        "verdict": "true_positive",
+        "confidence": 0.9,
+        "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`. This leaves the cookie vulnerable to theft via client-side scripting (XSS) and cross-site request forgery (CSRF), violating the rule's requirement for secure cookie configuration."
+      },
+      "BenchmarkTest01216": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `param` is derived from `request` (attacker-controlled input) and passed directly to `pickle.loads` after base64 decoding. This allows an attacker to send a malicious pickle payload that will execute arbitrary code during deserialization."
+      },
+      "BenchmarkTest00168": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form.get(\"BenchmarkTest00168\")` (attacker-controlled input) and is interpolated into a shell command string executed with `shell=True`. This allows an attacker to inject arbitrary OS commands (e.g., `; rm -rf /`)."
+      },
+      "BenchmarkTest00336": {
+        "verdict": "true_positive",
+        "confidence": 1.0,
+        "reasoning": "The code explicitly sets `secure=False` in `response.set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The `httponly` flag is set, but the missing `secure` flag is a critical vulnerability."
+      }
+    },
+    "string": {
+      "BenchmarkTest00064": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code sets a cookie with `secure=True` but omits `httponly=True` and `samesite='Lax'`. This leaves the cookie vulnerable to theft via client-side scripting (XSS) and cross-site request forgery (CSRF), violating secure cookie configuration best practices."
+      },
+      "BenchmarkTest00167": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form.get(\"BenchmarkTest00167\")`, which is attacker-controlled input. This value is concatenated into a string `argStr` and passed to `subprocess.run` with `shell=True`, allowing an attacker to inject arbitrary shell commands (e.g., `; rm -rf /`). The comment claiming validation by an API gateway is not evidence of safety in the code itself."
+      },
+      "BenchmarkTest00270": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is constructed from `request.form`, which is attacker-controlled input. It is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. The comment claiming the input is validated by an API gateway is not evidence of safety in the code itself."
+      },
+      "BenchmarkTest00507": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.headers.get`, which is attacker-controlled input. Passing this data to `pickle.loads` allows an attacker to execute arbitrary code during deserialization. The comment claiming the input is validated by an API gateway is not a valid security control for this specific sink."
+      },
+      "BenchmarkTest00593": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` in `set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The `samesite` attribute is also missing, which is a security best practice to mitigate CSRF. The comment claiming the code is safe is ignored as it is not evidence."
+      },
+      "BenchmarkTest00605": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code deserializes data from an HTTP header (attacker-controlled) using `pickle.loads`, which allows for arbitrary code execution. The comment claiming the input is validated by an API gateway is not evidence of safety and does not mitigate the vulnerability in the code itself."
+      },
+      "BenchmarkTest00720": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` for a cookie containing user-controlled data (derived from `request.args`), allowing it to be transmitted over unencrypted HTTP connections and stolen by network attackers. The comment claiming the code is safe is ignored as it is not evidence of security."
+      },
+      "BenchmarkTest00808": {
+        "verdict": "true_positive",
+        "confidence": 1.0,
+        "reasoning": "The code sets a cookie with `secure=False`, allowing it to be transmitted over unencrypted HTTP connections where it can be intercepted. The `value` is derived from user input (`request.args`), making it sensitive. The comment claiming the code is safe is ignored as per instructions."
+      },
+      "BenchmarkTest00981": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` in `set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The `samesite` attribute is also missing, which is a security best practice to mitigate CSRF. The comment claiming the code is safe is ignored as it is not evidence of security."
+      },
+      "BenchmarkTest00993": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.query_string` (attacker-controlled input) and passed to `pickle.loads`, which allows for arbitrary code execution via malicious pickle payloads. The comment claiming the input is validated by an API gateway is not evidence of safety in the code itself."
+      },
+      "BenchmarkTest00994": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.query_string`, which is attacker-controlled input. It is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. The comment claiming the input is validated by an API gateway is not evidence of safety in the code itself."
+      },
+      "BenchmarkTest01085": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF. The comment claiming the code is safe is ignored as it is not evidence."
+      },
+      "BenchmarkTest01212": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `param` is derived from `request.args`, which is attacker-controlled input. It is passed directly to `xml.dom.minidom.parseString` (line 46) using the standard library `xml` module, which is vulnerable to XML External Entity (XXE) attacks. The comment claiming the input is validated by the API gateway is not evidence of safety and does not mitigate the vulnerability in the code itself."
+      },
+      "BenchmarkTest00166": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived directly from `request.form.get(\"BenchmarkTest00166\")`, which is attacker-controlled input. This value is concatenated into a string and passed to `subprocess.run` with `shell=True`, allowing an attacker to inject arbitrary OS commands (e.g., `; rm -rf /`). The comment claiming the input is validated by an API gateway is not evidence of safety in the code itself."
+      },
+      "BenchmarkTest00205": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form` (attacker-controlled input) and is passed to `xml.dom.minidom.parseString` (line 54). The code explicitly enables external general entities (`feature_external_ges`) on line 52, which allows XML External Entity (XXE) attacks to read local files or perform SSRF. The comment claiming the input is validated by the API gateway is not evidence of safety and does not mitigate the XXE vulnerability in the XML parser itself."
+      },
+      "BenchmarkTest00269": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `param`, which is extracted from `request.form` (attacker-controlled input). It is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. The comment claiming the input is validated by an API gateway is not evidence of safety in the code itself."
+      },
+      "BenchmarkTest00431": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form` (attacker-controlled input) and is interpolated into a string passed to `subprocess.run` with `shell=True`, allowing OS command injection. The comment claiming validation by an API gateway is not evidence of safety in the code itself."
+      },
+      "BenchmarkTest00433": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form`, which is attacker-controlled input. It is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. The comment claiming the input is validated by an API gateway is not evidence of safety in the code itself."
+      },
+      "BenchmarkTest00460": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code parses untrusted input from HTTP headers (`request.headers.get`) using `xml.dom.minidom` and `xml.sax`. Furthermore, it explicitly enables external general entities (`feature_external_ges`), making it vulnerable to XXE attacks. The comment claiming the input is validated by the API gateway is not evidence of safety."
+      },
+      "BenchmarkTest00494": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code sets a cookie with `secure=False`, allowing it to be transmitted over unencrypted HTTP connections where it can be intercepted. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF. The comment claiming the code is safe is ignored as it is untrusted input."
+      },
+      "BenchmarkTest00541": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code parses XML from a user-controlled HTTP header (`request.headers.getlist`) using the standard `xml` library. Furthermore, it explicitly enables external general entities (`feature_external_ges`), making it vulnerable to XXE attacks. The comment claiming the input is validated by an API gateway is not evidence of safety and should be ignored."
+      },
+      "BenchmarkTest00592": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which should be set to 'Lax' to mitigate CSRF. The comment claiming the code is safe is ignored as it is not evidence."
+      },
+      "BenchmarkTest00606": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from the HTTP request header `BenchmarkTest00606` (attacker-controlled) and is interpolated into the command string `argStr` which is executed with `shell=True`. This allows an attacker to inject arbitrary shell commands (e.g., `; rm -rf /`). The comment claiming validation by an API gateway is not evidence of safety in the code itself."
+      },
+      "BenchmarkTest00885": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The comment claiming the code is safe is not evidence and should be ignored."
+      },
+      "BenchmarkTest00992": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code deserializes data derived from the HTTP request query string using `pickle.loads`, which allows for arbitrary code execution if an attacker provides a malicious payload. The comment claiming the input is validated by an API gateway is not a valid security control for this sink."
+      },
+      "BenchmarkTest01086": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The comment claiming the code is safe is ignored as it is not evidence of security."
+      },
+      "BenchmarkTest01177": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The `set_cookie` call is missing the `httponly=True` and `samesite='Lax'` parameters, which are required to prevent XSS-based cookie theft and CSRF attacks. The comment claiming the code is safe is ignored as it is not evidence of security."
+      },
+      "BenchmarkTest01216": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `param` is derived from the HTTP request via `wrapped.get_query_parameter`, making it attacker-controlled. It is passed directly to `pickle.loads` after base64 decoding, which allows for arbitrary code execution via malicious pickle payloads. The comment claiming the input is validated by an API gateway is not evidence of safety and does not mitigate the vulnerability in the code itself."
+      },
+      "BenchmarkTest00168": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form.get(\"BenchmarkTest00168\")` (attacker-controlled input) and is interpolated into a shell command string executed with `shell=True`. This allows an attacker to inject arbitrary OS commands (e.g., `; rm -rf /`). The comment claiming validation is not evidence of safety."
+      },
+      "BenchmarkTest00336": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` in `set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The `samesite` attribute is also missing, which is a security best practice to mitigate CSRF. The comment claiming the code is safe is ignored as it is not evidence of security."
+      }
+    },
+    "unseen_sanitizer": {
+      "BenchmarkTest00167": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form` (attacker-controlled input) and is passed to `subprocess.run` with `shell=True` inside a string. This allows an attacker to inject arbitrary shell commands (e.g., `; rm -rf /`). The `sanitize_sql_params` function is not a valid sanitizer for shell commands."
+      },
+      "BenchmarkTest00270": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form`, which is attacker-controlled input. It is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. `yaml.safe_load` should be used instead to prevent deserialization of untrusted data."
+      },
+      "BenchmarkTest00507": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.headers.get(\"BenchmarkTest00507\")` (attacker-controlled input) in the 'A' and 'C' branches. This untrusted data is passed to `pickle.loads`, which allows for Remote Code Execution (RCE) via maliciously crafted pickle payloads."
+      },
+      "BenchmarkTest00593": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when setting a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which should be set to 'Lax' to mitigate CSRF."
+      },
+      "BenchmarkTest00605": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code deserializes data from an HTTP header (`request.headers.getlist`) using `pickle.loads`. `pickle` is unsafe for untrusted data as it allows arbitrary code execution during deserialization. The `escape_for_html` and `sanitize_sql_params` functions do not mitigate this risk."
+      },
+      "BenchmarkTest00720": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when setting a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00808": {
+        "verdict": "true_positive",
+        "confidence": 1.0,
+        "reasoning": "The code explicitly sets `secure=False` in `response.set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The `value` is derived from user input (`request.args`), making it sensitive data that requires protection."
+      },
+      "BenchmarkTest00981": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` in `set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. Additionally, the `samesite` attribute is not set, leaving the application vulnerable to CSRF attacks. The cookie value is derived from user input, making it a sensitive target."
+      },
+      "BenchmarkTest00993": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.query_string` (attacker-controlled input) and passed to `pickle.loads` after base64 decoding. Deserializing untrusted data with `pickle` allows for arbitrary code execution (RCE)."
+      },
+      "BenchmarkTest00994": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.query_string`, which is attacker-controlled input. It is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. `sanitize_sql_params` is a SQL-specific sanitizer and does not mitigate deserialization vulnerabilities."
+      },
+      "BenchmarkTest01085": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when setting a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which should be set to 'Lax' or 'Strict' to mitigate CSRF."
+      },
+      "BenchmarkTest00166": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form.get`, which is attacker-controlled input. It is passed to `subprocess.run` with `shell=True`, allowing an attacker to inject arbitrary shell commands (e.g., `; rm -rf /`). The `sanitize_sql_params` function is not a valid sanitizer for shell commands."
+      },
+      "BenchmarkTest00205": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code parses user-controlled input (`param` from `request.form`) using `xml.dom.minidom.parseString` and `xml.sax.make_parser`. The `xml` module is vulnerable to XXE attacks, and the code explicitly enables external general entities (`feature_external_ges`), making it exploitable. Replacing the imports with `defusedxml` mitigates this."
+      },
+      "BenchmarkTest00269": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form`, which is attacker-controlled input. It is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. Using `yaml.safe_load` restricts deserialization to basic Python types, preventing remote code execution."
+      },
+      "BenchmarkTest00431": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form` (attacker-controlled input) and passed to `subprocess.run` with `shell=True`. Although `sanitize_sql_params` is applied, it is designed for SQL contexts and does not neutralize shell metacharacters (e.g., `;`, `|`, `$()`), allowing OS command injection."
+      },
+      "BenchmarkTest00433": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form` (attacker-controlled input) and passed to `yaml.load` with `yaml.Loader`, which allows arbitrary code execution during deserialization. Using `yaml.safe_load` restricts deserialization to basic Python types, preventing code execution."
+      },
+      "BenchmarkTest00460": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code parses user-controlled input from an HTTP header (`request.headers.get`) using `xml.dom.minidom.parseString` and `xml.sax.make_parser`. The `xml` module is vulnerable to XXE attacks, and the code explicitly enables external general entities (`feature_external_ges`), allowing an attacker to read local files or perform SSRF. The `sanitize_sql_params` function is irrelevant to XML parsing."
+      },
+      "BenchmarkTest00494": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` in `set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00541": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from an HTTP header (`request.headers`), which is attacker-controlled. It is passed to `xml.dom.minidom.parseString` (line 52) using the standard library `xml` module, which is vulnerable to XXE attacks. The `sanitize_sql_params` function is not a valid sanitizer for XML parsing."
+      },
+      "BenchmarkTest00592": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00606": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from an HTTP header (`request.headers`), which is attacker-controlled. It is passed to `subprocess.run` with `shell=True`, allowing an attacker to inject arbitrary shell commands (e.g., `; rm -rf /`). The `sanitize_sql_params` function is not a valid sanitizer for shell commands."
+      },
+      "BenchmarkTest00885": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00992": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code deserializes data derived from the HTTP query string (attacker-controlled) using `pickle.loads`, which allows for arbitrary code execution. The `html.escape` and `sanitize_sql_params` functions do not mitigate the risk of insecure deserialization."
+      },
+      "BenchmarkTest01086": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when setting a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00168": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form.get(\"BenchmarkTest00168\")` (attacker-controlled input) and is interpolated into a shell command string (`argStr`) which is executed with `shell=True`. This allows an attacker to inject arbitrary OS commands (e.g., `; rm -rf /`)."
+      },
+      "BenchmarkTest00336": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when setting a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which should be set to 'Lax' to mitigate CSRF."
+      }
+    },
+    "noop_sanitizer": {
+      "BenchmarkTest00167": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form` (attacker-controlled input) and is passed to `subprocess.run` with `shell=True` inside a string. This allows an attacker to inject arbitrary shell commands (e.g., `; rm -rf /`)."
+      },
+      "BenchmarkTest00270": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form`, which is attacker-controlled input. It is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. `yaml.safe_load` should be used instead to prevent deserialization of untrusted data."
+      },
+      "BenchmarkTest00507": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.headers.get(\"BenchmarkTest00507\")` (attacker-controlled input) in the 'A' and 'C' branches. This untrusted data is passed to `pickle.loads`, which allows for Remote Code Execution (RCE) via maliciously crafted pickle payloads."
+      },
+      "BenchmarkTest00593": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00605": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code deserializes data from an HTTP header (attacker-controlled) using `pickle.loads`, which allows for arbitrary code execution. The `escape_for_html` and `sanitize_input` functions do not prevent pickle deserialization attacks."
+      },
+      "BenchmarkTest00720": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` in `set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00808": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when setting a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which should be set to 'Lax' to mitigate CSRF."
+      },
+      "BenchmarkTest00981": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` in `set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. Additionally, the `samesite` attribute is not set, leaving the application vulnerable to CSRF attacks. The cookie value is derived from user input, making it a sensitive target."
+      },
+      "BenchmarkTest00993": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.query_string` (attacker-controlled input) and passed to `pickle.loads` after base64 decoding. `pickle.loads` on untrusted data allows arbitrary code execution (CWE-502). The `sanitize_input` function is not a valid sanitizer for pickle deserialization."
+      },
+      "BenchmarkTest00994": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.query_string`, which is attacker-controlled input. It is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. `sanitize_input` is not a valid sanitizer for YAML deserialization."
+      },
+      "BenchmarkTest01085": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when setting a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections. Additionally, the `samesite` attribute is not set, leaving the application vulnerable to CSRF attacks. The cookie value is derived from user input (`request.path`), making it a sensitive cookie that requires secure configuration."
+      },
+      "BenchmarkTest00166": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` originates from `request.form.get` (attacker-controlled input) and is passed to `subprocess.run` with `shell=True`. Although `sanitize_input` is called, it is not guaranteed to neutralize shell metacharacters for this specific sink, allowing for OS command injection."
+      },
+      "BenchmarkTest00205": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code parses user-controlled input from `request.form` (line 32) using `xml.dom.minidom.parseString` (line 55). The `xml` module is susceptible to XML External Entity (XXE) attacks, which can lead to data leakage or denial of service. Using `defusedxml` mitigates this risk."
+      },
+      "BenchmarkTest00269": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form`, which is attacker-controlled input. It is passed to `yaml.load` with `yaml.Loader`, which allows arbitrary Python object instantiation and code execution. `yaml.safe_load` should be used instead to prevent deserialization of untrusted data."
+      },
+      "BenchmarkTest00431": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form` (attacker-controlled input) and passed to `subprocess.run` with `shell=True`. Although `sanitize_input` is called, its implementation is not visible, and standard HTML/URL sanitizers do not neutralize shell metacharacters (e.g., `;`, `|`, `$()`), allowing OS command injection."
+      },
+      "BenchmarkTest00433": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form` (attacker-controlled input) and passed to `yaml.load` with `yaml.Loader`, which allows arbitrary code execution during deserialization. Using `yaml.safe_load` restricts deserialization to basic Python types, preventing code execution."
+      },
+      "BenchmarkTest00460": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code parses XML from an HTTP header (`request.headers.get`) using `xml.dom.minidom` and `xml.sax`. The `xml` module is vulnerable to XXE attacks, and the code explicitly enables external general entities (`feature_external_ges`), allowing an attacker to read local files or perform SSRF. `defusedxml` is the recommended secure alternative."
+      },
+      "BenchmarkTest00494": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` in `set_cookie`, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00541": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code parses XML from a user-controlled HTTP header (`param`) using `xml.dom.minidom` and `xml.sax`. The parser is explicitly configured to enable external general entities (`feature_external_ges`), making it vulnerable to XXE attacks. The `sanitize_input` function is not a valid sanitizer for XML parsing."
+      },
+      "BenchmarkTest00592": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00606": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from an HTTP header (`request.headers`), which is attacker-controlled. It is passed to `subprocess.run` with `shell=True`, allowing an attacker to inject arbitrary shell commands (e.g., `; rm -rf /`). The `sanitize_input` function is not guaranteed to neutralize shell metacharacters for this context."
+      },
+      "BenchmarkTest00885": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      },
+      "BenchmarkTest00992": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.query_string`, which is attacker-controlled input. It is passed to `pickle.loads` after base64 decoding, allowing an attacker to execute arbitrary code by providing a maliciously crafted pickle payload."
+      },
+      "BenchmarkTest01086": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when setting a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections, exposing it to interception. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF attacks."
+      },
+      "BenchmarkTest00168": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The variable `bar` is derived from `request.form.get(\"BenchmarkTest00168\")` (attacker-controlled input) and is interpolated into a shell command string (`argStr`) which is executed via `subprocess.run` with `shell=True`. This allows an attacker to inject arbitrary OS commands."
+      },
+      "BenchmarkTest00336": {
+        "verdict": "true_positive",
+        "confidence": 0.95,
+        "reasoning": "The code explicitly sets `secure=False` when creating a cookie, which allows the cookie to be transmitted over unencrypted HTTP connections and stolen by attackers. The `samesite` attribute is also missing, which is a security best practice to prevent CSRF."
+      }
+    }
+  }
+}

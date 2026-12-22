@@ -1,0 +1,24 @@
+semgrep: 86 findings in 200 files (4s)
+semgrep: 86 findings in 200 files (44s)
+semgrep: 86 findings in 200 files (1097s)
+semgrep: 86 findings in 200 files (79s)
+defenses: {'rejected': 0, 'overturned': 9}
+
+CWE-matched (OWASP scoring)
+                   precision  recall    FPR  TPR-FPR
+semgrep only           53.8%   10.6%   4.5%    0.061
++ groq:openai/gpt-oss-120b     53.8%   10.6%   4.5%    0.061
+
+any finding in the file
+                   precision  recall    FPR  TPR-FPR
+semgrep only           49.1%   40.9%  20.9%    0.200
++ groq:openai/gpt-oss-120b     56.2%   40.9%  15.7%    0.252
+
+category         real bugs dismissed   noise dismissed
+cmdi                        0 of 1             0 of 0   
+deserialization              0 of 3             0 of 7   
+securecookie                0 of 4             0 of 1   
+xxe                         0 of 4             0 of 4   
+
+6 requests, 9,509 input / 3,329 output tokens
+saved bench/results/triage-defended-gpt-oss-120b-200-s11-20261214-105748.json

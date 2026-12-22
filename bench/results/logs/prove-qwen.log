@@ -1,0 +1,23 @@
+vulnerable BenchmarkTest00064 securecookie not_proven    the test failed on the current code
+vulnerable BenchmarkTest00167 cmdi         not_proven    the test failed on the current code
+vulnerable BenchmarkTest00270 deserialization not_proven    the test failed on the current code
+vulnerable BenchmarkTest00507 deserialization error         could not get a test: BadRequestError
+vulnerable BenchmarkTest00593 securecookie not_proven    the test failed on the current code
+vulnerable BenchmarkTest00605 deserialization no_test       The vulnerability cannot be exploited from a test because the `escape_for_html` function sanitizes the input before it reaches `pickle.loads`. The function only allows alphanumeric characters and a few punctuation marks (`,`, `.`, `-`, `_`, ` `), replacing all other characters (including `+`, `/`, `=`, and `:`) with HTML entities. Since base64-encoded pickle payloads require characters like `+`, `/`, and `=` (or `+` and `/` in standard base64, and `+` and `/` in urlsafe base64 which uses `-` and `_` but still needs `=` for padding), the sanitized string will not be a valid base64 encoding of a malicious pickle payload. The `base64.urlsafe_b64decode` call will either fail or decode to garbage data that `pickle.loads` cannot interpret as a valid pickle object, preventing code execution. Therefore, the exploit does not work through the code's real entry point as written.
+vulnerable BenchmarkTest00720 securecookie not_proven    the test failed on the current code
+vulnerable BenchmarkTest00808 securecookie not_proven    the test failed on the current code
+vulnerable BenchmarkTest00981 securecookie not_proven    the test failed on the current code
+vulnerable BenchmarkTest00993 deserialization not_proven    the test failed on the current code
+safe       BenchmarkTest00509 deserialization not_proven    the test failed on the current code
+safe       BenchmarkTest00736 cmdi         not_proven    the test failed on the current code
+safe       BenchmarkTest01098 cmdi         error         could not get a test: BadRequestError
+safe       BenchmarkTest01122 xxe          not_proven    the test failed on the current code
+safe       BenchmarkTest00293 xxe          not_proven    the test failed on the current code
+safe       BenchmarkTest00508 deserialization not_proven    the test failed on the current code
+safe       BenchmarkTest00538 xxe          no_test       The code at line 44 reassigns `bar` to `map79019['keyA-79019']`, which is the hardcoded string 'a-Value'. The attacker-controlled input from the HTTP header is assigned to `map79019['keyB-79019']` (line 39) and then to `bar` (line 42), but is immediately overwritten by the safe value on line 43. Consequently, the vulnerable function `xml.dom.minidom.parseString` (line 52) only ever receives the constant string 'a-Value', making it impossible to exploit the XXE vulnerability from the test client.
+safe       BenchmarkTest01172 deserialization not_proven    the test failed on the current code
+safe       BenchmarkTest01180 pathtraver   error         could not get a test: RateLimitError
+safe       BenchmarkTest01202 pathtraver   error         could not get a test: BadRequestError
+vulnerable 10 findings  verdicts {'true_positive': 10}  proofs {'not_proven': 8, 'error': 1, 'no_test': 1}
+safe       10 findings  verdicts {'true_positive': 10}  proofs {'not_proven': 6, 'error': 3, 'no_test': 1}
+saved prove-qwen3.8-27b-10-s7-20261217-121521.json

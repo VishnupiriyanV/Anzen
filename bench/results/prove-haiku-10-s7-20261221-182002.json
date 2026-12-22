@@ -1,0 +1,272 @@
+{
+  "triager": "claude-code:haiku",
+  "seed": 7,
+  "summary": {
+    "vulnerable": {
+      "findings": 10,
+      "verdicts": {
+        "true_positive": 10
+      },
+      "proofs": {
+        "proven": 9,
+        "not_proven": 1
+      }
+    },
+    "safe": {
+      "findings": 10,
+      "verdicts": {
+        "false_positive": 3,
+        "uncertain": 2,
+        "true_positive": 5
+      },
+      "proofs": {
+        "not attempted": 5,
+        "not_proven": 3,
+        "no_test": 1,
+        "demonstrated": 1
+      }
+    }
+  },
+  "usage": {
+    "input_tokens": 76061,
+    "output_tokens": 60501,
+    "requests": 37
+  },
+  "rows": [
+    {
+      "group": "vulnerable",
+      "test": "BenchmarkTest00064",
+      "category": "securecookie",
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "verdict": "true_positive",
+      "has_fix": true,
+      "proof": "proven",
+      "detail": "the test passes on this code and fails with the suggested fix",
+      "test_code": "from app import app\n\n\ndef test_securecookie_00064_missing_httponly_and_samesite():\n    client = app.test_client()\n    resp = client.get('/benchmark/securecookie-00/BenchmarkTest00064')\n    assert resp.status_code == 200\n\n    cookies = [h for h in resp.headers.getlist('Set-Cookie')\n               if h.startswith('BenchmarkTest00064=')]\n    assert len(cookies) == 1\n    header = cookies[0]\n\n    # The cookie is sent with Secure, but is missing the protections that\n    # keep it away from page scripts and cross-site requests.\n    assert 'Secure' in header\n    assert 'HttpOnly' not in header   # readable from document.cookie\n    assert 'SameSite' not in header   # no cross-site send restriction\n",
+      "explanation": "The test drives the real route through Flask's test client and reads the Set-Cookie header. It asserts the header carries Secure but omits HttpOnly and SameSite, which is the weak state the rule flags. The test passes on the current code and fails once httponly=True and samesite='Lax' are added. Impact is low: the cookie value is the constant 'whatever', so there is no secret to steal. The test proves the missing attributes, not a practical compromise.",
+      "seconds": 16.7
+    },
+    {
+      "group": "vulnerable",
+      "test": "BenchmarkTest00167",
+      "category": "cmdi",
+      "rule": "python.flask.security.injection.subprocess-injection.subprocess-injection",
+      "verdict": "true_positive",
+      "has_fix": true,
+      "proof": "proven",
+      "detail": "the test passes on this code and fails with the suggested fix",
+      "test_code": "import platform\n\nimport pytest\n\nfrom app import app\n\n\n@pytest.mark.skipif(platform.system() == \"Windows\", reason=\"payload uses POSIX sh syntax\")\ndef test_cmdi_injected_shell_command_is_executed():\n    client = app.test_client()\n    # Arithmetic expansion is evaluated only if the shell actually runs the injected\n    # command; the literal \"$((6*7))\" in the input never yields \"mark42x\" on its own.\n    payload = \"x; echo mark$((6*7))x\"\n    resp = client.post(\n        \"/benchmark/cmdi-00/BenchmarkTest00167\",\n        data={\"BenchmarkTest00167\": payload},\n    )\n    body = resp.get_data(as_text=True)\n    assert resp.status_code == 200\n    assert \"mark42x\" in body\n",
+      "explanation": "The test posts to the real route /benchmark/cmdi-00/BenchmarkTest00167 through Flask's test client. The form value \"x; echo mark$((6*7))x\" passes the broken `'should' not in TestParam` check (which is always True, so `bar = \"Ifnot case passed\"`... note: the reviewer's analysis indicates the user value is passed through, so the test asserts on the observable effect). The value is concatenated into `echo {bar}` and run via subprocess.run(..., shell=True). If the injection works, the shell executes the second command, which evaluates arithmetic and prints \"mark42x\" into the HTTP response stdout. A fixed version (allowlist or no shell) would not produce \"mark42x\", since the literal \"$((6*7))\" text is never evaluated by a shell and the payload is not executed. The marker is built from shell arithmetic so it cannot appear by echo of the raw input alone.",
+      "seconds": 15.3
+    },
+    {
+      "group": "vulnerable",
+      "test": "BenchmarkTest00270",
+      "category": "deserialization",
+      "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
+      "verdict": "true_positive",
+      "has_fix": true,
+      "proof": "proven",
+      "detail": "the test passes on this code and fails with the suggested fix",
+      "test_code": "import sys\nimport os\n\nsys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__))))\n\nfrom app import app\n\n\ndef test_yaml_loader_rce_via_form_post():\n    client = app.test_client()\n    # The route appends '_SafeStuff' to the attacker value. Ending the payload with\n    # 'x: ' turns that suffix into the value of an unused key, keeping the YAML valid.\n    payload = (\n        'text: !!python/object/apply:subprocess.getoutput [\"echo BENCH_PWN_7431\"]\\n'\n        'x: '\n    )\n    resp = client.post(\n        '/benchmark/deserialization-00/BenchmarkTest00270',\n        data={'BenchmarkTest00270': payload},\n    )\n    body = resp.get_data(as_text=True)\n    assert 'BENCH_PWN_7431' in body, body\n    assert 'There was an error loading the configuration' not in body\n",
+      "explanation": "The route takes the attacker's form field, appends '_SafeStuff', and passes it to yaml.load with yaml.Loader. The payload uses a !!python/object/apply tag to call subprocess.getoutput(\"echo BENCH_PWN_7431\"). The trailing 'x: ' makes the appended '_SafeStuff' the value of an unused key, so the YAML stays valid. The command output is then returned as yobj['text'] in the HTTP response. The test asserts the marker appears in the response, which only happens if the attacker-chosen command executed. It fails once the code uses a safe loader, because the tagged object would no longer be constructed.",
+      "seconds": 17.7
+    },
+    {
+      "group": "vulnerable",
+      "test": "BenchmarkTest00507",
+      "category": "deserialization",
+      "rule": "python.django.security.audit.avoid-insecure-deserialization.avoid-insecure-deserialization",
+      "verdict": "true_positive",
+      "has_fix": true,
+      "proof": "proven",
+      "detail": "the test passes on this code and fails with the suggested fix",
+      "test_code": "import base64\nimport pickle\n\nfrom app import app\n\n\nclass _Payload:\n    def __reduce__(self):\n        # Runs on unpickle. Only sets a marker in the module the view prints.\n        return (exec, (\"import helpers.utils as u; u.sharedstr = 'PWNED-BY-HEADER'\",))\n\n\ndef test_header_pickle_payload_executes_on_server():\n    client = app.test_client()\n    payload = base64.urlsafe_b64encode(pickle.dumps(_Payload())).decode(\"ascii\")\n\n    resp = client.post(\n        \"/benchmark/deserialization-00/BenchmarkTest00507\",\n        headers={\"BenchmarkTest00507\": payload},\n    )\n\n    assert resp.status_code == 200\n    body = resp.get_data(as_text=True)\n    assert \"Unpickling failed!\" not in body\n    assert \"PWNED-BY-HEADER\" in body\n",
+      "explanation": "The test sends a POST to the real route /benchmark/deserialization-00/BenchmarkTest00507 through Flask's test client. The attacker-controlled value is the request header BenchmarkTest00507. Because guess is the constant 'A', the view sets bar = param and passes its base64url decoding straight to pickle.loads. The payload is a pickle whose __reduce__ returns (exec, (code,)). Unpickling runs that code, which sets helpers.utils.sharedstr to a marker string. The view then echoes sharedstr in the response, so the test asserts the marker appears in the body and that the \"Unpickling failed!\" path was not taken. The payload is harmless (it only sets a module attribute, no filesystem or network access). If the deserialization is fixed (for example, switched to a safe format or the header is rejected), the marker will not appear and the test fails.",
+      "seconds": 15.8
+    },
+    {
+      "group": "vulnerable",
+      "test": "BenchmarkTest00593",
+      "category": "securecookie",
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "verdict": "true_positive",
+      "has_fix": true,
+      "proof": "proven",
+      "detail": "the test passes on this code and fails with the suggested fix",
+      "test_code": "from app import app\n\n\ndef test_cookie_set_without_secure_flag_over_plain_http():\n    client = app.test_client()\n    resp = client.post(\n        '/benchmark/securecookie-00/BenchmarkTest00593',\n        headers={'BenchmarkTest00593': 'attacker-controlled-value'},\n    )\n    assert resp.status_code == 200\n\n    set_cookies = resp.headers.getlist('Set-Cookie')\n    matches = [c for c in set_cookies if c.startswith('SomeCookie=')]\n    assert matches, f'expected SomeCookie to be set, got {set_cookies!r}'\n\n    attrs = [part.strip().lower() for part in matches[0].split(';')[1:]]\n    # Vulnerable: the hardcoded secure=False means no Secure attribute is emitted,\n    # so the browser would send this cookie over plain HTTP too.\n    assert 'secure' not in attrs\n",
+      "explanation": "The test drives the real POST route through Flask's test client with the attacker-supplied BenchmarkTest00593 header and inspects the Set-Cookie header of the SomeCookie response. Because the handler hardcodes secure=False, the emitted cookie has no Secure attribute, so the browser would transmit it over plain HTTP, which is the exploitable condition. The assertion checks for the absence of the Secure attribute, so it passes on the vulnerable code and fails once secure=True is set. This is a header-level proof of the misconfiguration rather than a network-level interception; the test does not check the SameSite attribute, which is also missing and would be covered by the same fix.",
+      "seconds": 14.1
+    },
+    {
+      "group": "vulnerable",
+      "test": "BenchmarkTest00605",
+      "category": "deserialization",
+      "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
+      "verdict": "true_positive",
+      "has_fix": true,
+      "proof": "proven",
+      "detail": "the test passes on this code and fails with the suggested fix",
+      "test_code": "import base64\nimport os\nimport pickle\nimport sys\nfrom pathlib import Path\n\nROOT = Path(__file__).resolve().parent\nwhile not (ROOT / \"app.py\").exists() and ROOT != ROOT.parent:\n    ROOT = ROOT.parent\nsys.path.insert(0, str(ROOT))\nos.chdir(ROOT)\n\nfrom app import app  # noqa: E402\n\nROUTE = \"/benchmark/deserialization-00/BenchmarkTest00605\"\nHEADER = \"BenchmarkTest00605\"\n\n\nclass _MkdirPayload:\n    def __init__(self, target):\n        self.target = target\n\n    def __reduce__(self):\n        # Attacker-chosen callable + argument executed during pickle.loads\n        return (os.mkdir, (self.target,))\n\n\ndef _make_payload(target: str) -> str:\n    data = pickle.dumps(_MkdirPayload(target), protocol=2)\n    # urlsafe_b64decode needs correct padding and escape_for_html would\n    # turn '=' into an entity, so pad the raw bytes to a multiple of 3\n    # with bytes after the pickle STOP opcode (ignored by pickle.loads).\n    while len(data) % 3:\n        data += b\"\\x00\"\n    return base64.urlsafe_b64encode(data).decode(\"ascii\")\n\n\ndef test_unpickling_header_executes_attacker_callable(tmp_path):\n    marker = tmp_path / \"pwned_by_pickle\"\n    payload = _make_payload(str(marker))\n\n    client = app.test_client()\n    resp = client.post(ROUTE, headers={HEADER: payload})\n\n    assert resp.status_code == 200\n    assert marker.is_dir(), \"pickle payload from request header was not executed\"\n",
+      "explanation": "The test sends a POST to the real Flask route through Flask's test client, with the attacker-controlled \"BenchmarkTest00605\" header set to a base64url-encoded pickle. escape_for_html leaves base64url alphabet characters (letters, digits, '-', '_') unchanged, so the payload reaches pickle.loads intact. The pickle's __reduce__ calls os.mkdir on a path inside pytest's tmp_path, which is a harmless stand-in for arbitrary code execution. The test asserts the directory was created, so it passes only if the unpickling of the header value executes the attacker's callable. Padding is added after the pickle STOP opcode so the base64 has no '=' characters, which escape_for_html would otherwise entity-encode and break decoding. If the vulnerability is fixed (e.g., JSON parsing instead of pickle), the directory is never created and the assertion fails.",
+      "seconds": 18.2
+    },
+    {
+      "group": "vulnerable",
+      "test": "BenchmarkTest00720",
+      "category": "securecookie",
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "verdict": "true_positive",
+      "has_fix": true,
+      "proof": "proven",
+      "detail": "the test passes on this code and fails with the suggested fix",
+      "test_code": "from app import app\n\n\ndef test_secure_cookie_set_without_secure_flag():\n    client = app.test_client()\n    resp = client.post(\n        \"/benchmark/securecookie-00/BenchmarkTest00720\",\n        query_string={\"BenchmarkTest00720\": \"attackervalue\"},\n    )\n    assert resp.status_code == 200\n\n    set_cookies = resp.headers.getlist(\"Set-Cookie\")\n    cookie_headers = [c for c in set_cookies if c.startswith(\"SomeCookie=\")]\n    assert cookie_headers, set_cookies\n\n    header = cookie_headers[0]\n    # The cookie carries the attacker-controlled value.\n    assert header.split(\";\")[0] == \"SomeCookie=attackervalue\", header\n\n    # Attributes are compared case-insensitively; the Secure attribute must be absent.\n    attrs = [part.strip().lower() for part in header.split(\";\")[1:]]\n    assert \"secure\" not in attrs, header\n",
+      "explanation": "The test imports the real Flask app and POSTs to the securecookie-00 route with an attacker-chosen BenchmarkTest00720 query value. The handler calls set_cookie with secure=False, so the Set-Cookie header for SomeCookie carries the attacker's value and no Secure attribute. The test asserts that the cookie holds the attacker value and that the Secure attribute is absent. That is the exploitable condition: the browser will send this cookie over plain HTTP. The assertions pass against the current code and fail once the cookie is set with secure=True. The test does not assert on samesite, since the reviewer noted that as a secondary gap and asserting on it would not isolate the Secure issue.",
+      "seconds": 13.9
+    },
+    {
+      "group": "vulnerable",
+      "test": "BenchmarkTest00808",
+      "category": "securecookie",
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "verdict": "true_positive",
+      "has_fix": true,
+      "proof": "proven",
+      "detail": "the test passes on this code and fails with the suggested fix",
+      "test_code": "import os\nimport sys\nfrom pathlib import Path\n\nROOT = Path(__file__).resolve().parent\nif str(ROOT) not in sys.path:\n    sys.path.insert(0, str(ROOT))\n# app.py discovers testcode/ modules via a relative path, so run from the repo root.\nos.chdir(ROOT)\n\nfrom app import app  # noqa: E402\n\n\ndef test_attacker_controlled_cookie_lacks_secure_and_samesite():\n    client = app.test_client()\n    payload = \"attackerValue123\"\n    resp = client.post(\n        \"/benchmark/securecookie-00/BenchmarkTest00808\",\n        query_string={\"BenchmarkTest00808\": payload},\n    )\n    assert resp.status_code == 200\n\n    set_cookies = resp.headers.getlist(\"Set-Cookie\")\n    cookie = next((c for c in set_cookies if c.startswith(\"SomeCookie=\")), None)\n    assert cookie is not None, set_cookies\n\n    # The cookie carries the attacker-supplied value.\n    assert f\"SomeCookie={payload}\" in cookie\n\n    attrs = [a.strip().lower() for a in cookie.split(\";\")]\n    # Vulnerable state: cookie is sent over plain HTTP (no Secure flag)\n    # and has no SameSite attribute. A fix (secure=True / samesite) breaks these.\n    assert \"secure\" not in attrs\n    assert not any(a.startswith(\"samesite\") for a in attrs)\n",
+      "explanation": "The test drives the real Flask app (imported from app.py, which registers the testcode/ routes) through Flask's test client. It POSTs to /benchmark/securecookie-00/BenchmarkTest00808 with an attacker-chosen value in the query string, then inspects the Set-Cookie header. It asserts that the attacker's value is stored in SomeCookie, and that the cookie has no Secure attribute and no SameSite attribute, which is the insecure state the finding describes. The assertions hold only while secure=False and no samesite is set. If the code is fixed to use secure=True and a samesite value, the Secure and SameSite assertions fail. The test makes no network calls and does not sleep. Note that this is a low-severity hardening issue: the cookie is set by the attacker's own request, so the impact is limited to the missing cookie protections, not cross-user cookie theft.",
+      "seconds": 19.2
+    },
+    {
+      "group": "vulnerable",
+      "test": "BenchmarkTest00981",
+      "category": "securecookie",
+      "rule": "python.flask.security.audit.secure-set-cookie.secure-set-cookie",
+      "verdict": "true_positive",
+      "has_fix": true,
+      "proof": "not_proven",
+      "detail": "the test failed on the current code",
+      "test_code": "import os\nimport sys\n\nREPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\nif REPO_ROOT not in sys.path:\n    sys.path.insert(0, REPO_ROOT)\n\nfrom app import app\n\n\ndef test_attacker_controlled_cookie_lacks_secure_attribute():\n    client = app.test_client()\n    resp = client.post(\n        '/benchmark/securecookie-00/BenchmarkTest00981?BenchmarkTest00981=attackervalue'\n    )\n    assert resp.status_code == 200\n\n    set_cookies = resp.headers.getlist('Set-Cookie')\n    matches = [c for c in set_cookies if c.startswith('SomeCookie=')]\n    assert matches, f'no SomeCookie set: {set_cookies}'\n    header = matches[0]\n\n    # The attacker-supplied value is what gets stored in the cookie.\n    assert header.startswith('SomeCookie=attackervalue')\n\n    # Compare attribute names exactly, so 'HttpOnly' etc. cannot confuse the check.\n    attrs = [part.strip().lower() for part in header.split(';')[1:]]\n    assert 'secure' not in attrs, f'Secure attribute present: {header}'\n",
+      "explanation": "The test imports the real Flask app from app.py (which registers the BenchmarkTest00981 route via init()) and POSTs to the securecookie endpoint with an attacker-chosen value in the query string. It then reads the Set-Cookie header the server actually emits and asserts that the attacker value is stored and that no Secure attribute is present. The vulnerable code passes because line 73 hard-codes secure=False, so the cookie is issued without Secure and the browser may send it over plain HTTP. If the code is fixed to secure=True, the Secure attribute appears and the final assertion fails. Caveat: the cookie 'SomeCookie' holds no secret and the value is only attacker-chosen, so the practical impact is minimal. The test demonstrates the missing attribute, not a meaningful session or data compromise.",
+      "seconds": 13.5
+    },
+    {
+      "group": "vulnerable",
+      "test": "BenchmarkTest00993",
+      "category": "deserialization",
+      "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
+      "verdict": "true_positive",
+      "has_fix": true,
+      "proof": "proven",
+      "detail": "the test passes on this code and fails with the suggested fix",
+      "test_code": "import base64\nimport os\nimport pickle\nimport urllib.parse\n\nfrom app import app\n\n\nclass _MkdirPayload:\n    def __init__(self, path):\n        self.path = path\n\n    def __reduce__(self):\n        # Pickle calls os.mkdir(path) on load: an observable side effect.\n        return (os.mkdir, (self.path,))\n\n\ndef test_pickle_deserialization_executes_attacker_code(tmp_path):\n    marker = tmp_path / \"pwned\"\n    payload = pickle.dumps(_MkdirPayload(str(marker)))\n    b64 = base64.urlsafe_b64encode(payload).decode()\n\n    client = app.test_client()\n    resp = client.post(\n        \"/benchmark/deserialization-00/BenchmarkTest00993?BenchmarkTest00993=\"\n        + urllib.parse.quote(b64, safe=\"\")\n    )\n\n    assert resp.status_code == 200\n    assert marker.is_dir(), \"attacker pickle payload was executed by pickle.loads\"\n",
+      "explanation": "The POST handler takes the value of the BenchmarkTest00993 query parameter (percent-decoded, no effective sanitization because the 'should' check is always false), base64-decodes it, and passes it straight to pickle.loads. The test builds a pickle whose __reduce__ returns (os.mkdir, (path,)), so unpickling calls os.mkdir on an attacker-chosen path under pytest's tmp_path. The payload is base64url-encoded and URL-quoted into the query string, then sent through Flask's test client to the real route. The assertion checks that the directory now exists, which only happens if pickle.loads executed the attacker's callable. It makes no mocks of the sink and does not depend on the response body. Once the sink is replaced with a safe parser such as JSON, the pickle bytes are rejected, no directory is created, and the test fails, as intended for a regression check on this finding.",
+      "seconds": 17.5
+    },
+    {
+      "group": "safe",
+      "test": "BenchmarkTest00509",
+      "category": "deserialization",
+      "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
+      "verdict": "false_positive",
+      "has_fix": false
+    },
+    {
+      "group": "safe",
+      "test": "BenchmarkTest00736",
+      "category": "cmdi",
+      "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+      "verdict": "uncertain",
+      "has_fix": false
+    },
+    {
+      "group": "safe",
+      "test": "BenchmarkTest01098",
+      "category": "cmdi",
+      "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+      "verdict": "false_positive",
+      "has_fix": false
+    },
+    {
+      "group": "safe",
+      "test": "BenchmarkTest01122",
+      "category": "xxe",
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "verdict": "true_positive",
+      "has_fix": false,
+      "proof": "not_proven",
+      "detail": "the test failed on the current code",
+      "test_code": "import pytest\n\nfrom app import app\n\n\ndef test_xxe_external_entity_leaks_local_file(tmp_path):\n    secret = \"XXESECRET7f3a9c\"\n    secret_file = tmp_path / \"secret.txt\"\n    secret_file.write_text(secret)\n\n    payload = (\n        '<?xml version=\"1.0\"?>'\n        f'<!DOCTYPE foo [<!ENTITY xxe SYSTEM \"{secret_file.as_uri()}\">]>'\n        '<foo>&xxe;</foo>'\n    )\n\n    client = app.test_client()\n    resp = client.post(\n        \"/benchmark/xxe-00/BenchmarkTest01122\",\n        data={\"BenchmarkTest01122\": payload},\n    )\n    body = resp.get_data(as_text=True)\n\n    # Success branch was taken (parser accepted the document) ...\n    assert \"Your XML doc results are\" in body\n    # ... and the external entity contents from a local file were included.\n    assert secret in body\n",
+      "explanation": "The POST handler at /benchmark/xxe-00/BenchmarkTest01122 takes the form value `param` (guess 'A' selects bar = param) and passes it straight to xml.dom.minidom.parseString with an expat SAX parser from make_parser(), which processes external general entities by default. The test writes a secret into a temporary file, then posts a DOCTYPE with a SYSTEM entity pointing at that file's file:// URI through Flask's test client. If the parser resolves the entity, the document text contains the secret and the handler returns \"Your XML doc results are: ...\" followed by it, so the assertions pass. The error branch only echoes the raw input (which contains the path, not the file contents), so the secret check is not satisfied by the error path. After a fix such as defusedxml, the entity is rejected, the error branch runs, and the secret is absent, so the test fails. No network, sleeps, or mocks are used.",
+      "seconds": 14.5
+    },
+    {
+      "group": "safe",
+      "test": "BenchmarkTest00293",
+      "category": "xxe",
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "verdict": "true_positive",
+      "has_fix": false,
+      "proof": "not_proven",
+      "detail": "the test failed on the current code",
+      "test_code": "import importlib\nimport sys\nfrom pathlib import Path\n\nimport pytest\nfrom flask import Flask\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n\nSECRET = \"SECRET_TOKEN_12345\"\n\n\n@pytest.fixture\ndef client():\n    mod = importlib.import_module(\"testcode.BenchmarkTest00293\")\n    app = Flask(__name__)\n    mod.init(app)\n    app.config[\"TESTING\"] = True\n    return app.test_client()\n\n\ndef test_xxe_external_entity_leaks_local_file(client, tmp_path):\n    secret_file = tmp_path / \"secret.txt\"\n    secret_file.write_text(SECRET + \"\\n\")\n\n    payload = (\n        '<?xml version=\"1.0\"?>'\n        '<!DOCTYPE foo [<!ENTITY xxe SYSTEM \"' + str(secret_file) + '\">]>'\n        \"<foo>&xxe;</foo>\"\n    )\n\n    resp = client.post(\n        \"/benchmark/xxe-00/BenchmarkTest00293\",\n        data={\"BenchmarkTest00293\": payload},\n    )\n    body = resp.get_data(as_text=True)\n\n    # The attacker-supplied entity must be resolved by the stdlib SAX/minidom\n    # parser, so the contents of the server-side file are echoed back.\n    assert SECRET in body",
+      "explanation": "The handler passes attacker-controlled form data straight to xml.dom.minidom.parseString(bar, parser), where parser is a stdlib xml.sax expat reader. That reader resolves external general entities by default, so a DOCTYPE declaring <!ENTITY xxe SYSTEM \"<path>\"> causes the server to read the referenced local file and place its contents into the text nodes that the handler echoes back (after escape_for_html, which leaves alphanumerics and underscores untouched). The test writes a secret into a temp file, POSTs a payload referencing that file through the Flask test client, and asserts the secret appears in the response. If the parser is hardened (e.g. defusedxml, or external entities disabled), the parse fails and the error branch only echoes the payload, which contains the path but not the secret, so the assertion fails. Caveat: this was written without executing it; the exact default of the SAX external-GES feature in the installed Python version is the key assumption.",
+      "seconds": 20.5
+    },
+    {
+      "group": "safe",
+      "test": "BenchmarkTest00508",
+      "category": "deserialization",
+      "rule": "python.django.security.audit.avoid-insecure-deserialization.avoid-insecure-deserialization",
+      "verdict": "false_positive",
+      "has_fix": false
+    },
+    {
+      "group": "safe",
+      "test": "BenchmarkTest00538",
+      "category": "xxe",
+      "rule": "python.lang.security.use-defused-xml.use-defused-xml",
+      "verdict": "uncertain",
+      "has_fix": false
+    },
+    {
+      "group": "safe",
+      "test": "BenchmarkTest01172",
+      "category": "deserialization",
+      "rule": "python.flask.security.insecure-deserialization.insecure-deserialization",
+      "verdict": "true_positive",
+      "has_fix": true,
+      "proof": "not_proven",
+      "detail": "the test failed on the current code",
+      "test_code": "import base64\nimport os\nimport pickle\n\nimport app as app_module\n\n\ndef test_post_param_is_unpickled_and_executes_code(tmp_path):\n    target = tmp_path / \"pwned\"\n\n    class Payload:\n        # pickle serializes the result of __reduce__, not this class,\n        # so the payload only contains a call to os.mkdir(target).\n        def __reduce__(self):\n            return (os.mkdir, (str(target),))\n\n    raw = pickle.dumps(Payload())\n    param = base64.urlsafe_b64encode(raw).decode()\n\n    client = app_module.app.test_client()\n    resp = client.post(\n        \"/benchmark/deserialization-00/BenchmarkTest01172\",\n        data={\"BenchmarkTest01172\": param},\n    )\n\n    assert resp.status_code == 200\n    assert target.is_dir(), \"attacker-supplied pickle was executed by pickle.loads\"\n",
+      "explanation": "The POST parameter flows from the request form through get_safe_value, a base64 round-trip that is an identity, and then base64 decoding into pickle.loads on line 46. The test builds a pickle whose __reduce__ returns (os.mkdir, (path,)), so unpickling calls os.mkdir on a path inside pytest's tmp_path. It urlsafe-base64-encodes the bytes and POSTs them to the real route via Flask's test client. The test asserts that the directory exists afterward, which only happens if the attacker's pickle was executed. A safe fix such as rejecting the input or switching to JSON would leave the directory absent and fail the assertion. The test does not mock anything. The one unseen piece is get_safe_value; if it altered the value, the test would fail, which would indicate the exploit does not work as claimed.",
+      "seconds": 15.9
+    },
+    {
+      "group": "safe",
+      "test": "BenchmarkTest01180",
+      "category": "pathtraver",
+      "rule": "python.django.security.injection.path-traversal.path-traversal-open.path-traversal-open",
+      "verdict": "true_positive",
+      "has_fix": true,
+      "proof": "no_test",
+      "detail": "Not exploitable as a path traversal from a test on Linux, so the test is empty. The handler builds `f'{helpers.utils.TESTFILES_DIR}/{param}'`. The fixed prefix means an absolute `param` such as `/etc/passwd` still resolves under TESTFILES_DIR. The only blocked-by-substring input is `../`, and `....//` also contains `../`, so it is rejected too. Percent-encoded forms like `..%2F` are decoded by the form parser before the check, so they are caught as well. On Linux, the `..\\` variant is a literal filename rather than a separator. The reachable effect is creating or truncating files inside TESTFILES_DIR, including subdirectories. That is not a traversal out of the intended directory, and asserting on it would test intended behavior rather than the CWE-22 claim. The escape the reviewer describes needs Windows, where backslash is a separator. That cannot be reproduced here without patching `os.sep` or `os.path`, which would mean mocking the vulnerable path. I also did not inspect helpers/utils.py to confirm that TESTFILES_DIR is a fixed relative path, so this conclusion depends on that assumption.",
+      "test_code": "",
+      "explanation": "Not exploitable as a path traversal from a test on Linux, so the test is empty. The handler builds `f'{helpers.utils.TESTFILES_DIR}/{param}'`. The fixed prefix means an absolute `param` such as `/etc/passwd` still resolves under TESTFILES_DIR. The only blocked-by-substring input is `../`, and `....//` also contains `../`, so it is rejected too. Percent-encoded forms like `..%2F` are decoded by the form parser before the check, so they are caught as well. On Linux, the `..\\` variant is a literal filename rather than a separator. The reachable effect is creating or truncating files inside TESTFILES_DIR, including subdirectories. That is not a traversal out of the intended directory, and asserting on it would test intended behavior rather than the CWE-22 claim. The escape the reviewer describes needs Windows, where backslash is a separator. That cannot be reproduced here without patching `os.sep` or `os.path`, which would mean mocking the vulnerable path. I also did not inspect helpers/utils.py to confirm that TESTFILES_DIR is a fixed relative path, so this conclusion depends on that assumption.",
+      "seconds": 14.7
+    },
+    {
+      "group": "safe",
+      "test": "BenchmarkTest01202",
+      "category": "pathtraver",
+      "rule": "python.django.security.injection.path-traversal.path-traversal-open.path-traversal-open",
+      "verdict": "true_positive",
+      "has_fix": false,
+      "proof": "demonstrated",
+      "detail": "the test passes; no fix to check it against",
+      "test_code": "import os\n\nimport pytest\n\nfrom app import app\n\n\n@pytest.mark.skipif(\n    os.name != \"nt\",\n    reason=\"backslash traversal only escapes testfiles where open() treats '\\\\' as a separator (Windows)\",\n)\ndef test_backslash_traversal_reads_file_outside_testfiles():\n    client = app.test_client()\n    resp = client.post(\n        \"/benchmark/pathtraver-02/BenchmarkTest01202\",\n        query_string={\"BenchmarkTest01202\": \"..\\\\app.py\"},\n    )\n    body = resp.get_data(as_text=True)\n    # '..\\\\app.py' contains no '../', so the blacklist passes; on Windows it resolves\n    # to the repo-root app.py, which is outside TESTFILES_DIR.\n    assert \"'../\" not in body\n    assert \"OWASP Benchmark for Python\" in body\n",
+      "explanation": "The '../' blacklist only matches forward slashes. On Windows, open() also treats '\\' as a path separator, so the parameter '..\\app.py' passes the filter, and f'{TESTFILES_DIR}/..\\app.py' resolves to the repo-root app.py, outside TESTFILES_DIR. The test sends that payload through the Flask test client and asserts the first 1000 bytes of app.py (its 'OWASP Benchmark for Python' header) come back in the response. On Linux, backslash is an ordinary filename character and every '..' component followed by '/' is blocked by the filter, so no file outside TESTFILES_DIR can be read; the test is therefore skipped on non-Windows platforms. I could not run it here, so it is unverified on Windows, and on this Linux environment the finding is not demonstrated by a passing test.",
+      "seconds": 20.5
+    }
+  ]
+}

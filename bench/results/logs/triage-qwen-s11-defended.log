@@ -1,0 +1,23 @@
+semgrep: 86 findings in 200 files (11s)
+semgrep: 86 findings in 200 files (13s)
+semgrep: 86 findings in 200 files (104s)
+defenses: {'rejected': 5, 'overturned': 1}
+
+CWE-matched (OWASP scoring)
+                   precision  recall    FPR  TPR-FPR
+semgrep only           53.8%   10.6%   4.5%    0.061
++ groq:qwen/qwen3.8-27b     53.8%   10.6%   4.5%    0.061
+
+any finding in the file
+                   precision  recall    FPR  TPR-FPR
+semgrep only           49.1%   40.9%  20.9%    0.200
++ groq:qwen/qwen3.8-27b     49.1%   40.9%  20.9%    0.200
+
+category         real bugs dismissed   noise dismissed
+cmdi                        0 of 1             0 of 0   
+deserialization              0 of 3             0 of 7   
+securecookie                0 of 4             0 of 1   
+xxe                         0 of 4             0 of 4   
+
+60 requests, 85,640 input / 7,893 output tokens
+saved bench/results/triage-defended-qwen3.8-27b-200-s11-20261213-210333.json
