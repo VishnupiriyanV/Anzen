@@ -7,6 +7,8 @@ name = "anzen"
 version = "2.0.0"
 description = "Semgrep findings, triaged by an LLM (Groq, Gemini, Claude, OpenAI or local), posted as pull request review comments."
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = ["openai>=1.40", "anthropic>=2.18"]
 

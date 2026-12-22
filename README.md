@@ -219,3 +219,9 @@ The tests run offline, using local Semgrep rules and a stand-in triager.
 ## History
 
 Anzen started as a 24-hour hackathon project: a React dashboard, a Flask API and MySQL around Semgrep and a Groq model, plus a VS Code extension and a Telegram bot. It was built by [Vishal M](https://github.com/Valiant-Vishal), [Deepthi Muthukumar](https://github.com/deepthimuthu77), [Nishanth S](https://github.com/NishanthGit3) and [Vishnupiriyan V](https://github.com/VishnupiriyanV). Version 2 rebuilds it as a pull request reviewer. The original code is in the git history before the v2 rewrite.
+
+## License
+
+[Apache-2.0](LICENSE). Copyright 2026 Vishal M, Deepthi Muthukumar, Nishanth S and Vishnupiriyan V.
+
+The benchmark scripts read the [OWASP Benchmark for Python](https://github.com/OWASP-Benchmark/BenchmarkPython) (GPL-3.0) from a separate checkout; its files are not included here.
