@@ -227,6 +227,12 @@ def attacker_prompt(source: str, finding, history: list[dict]) -> str:
     return "\n".join(parts)
 
 
+def strip_sources(row: dict) -> dict:
+    """The row without full copies of the attacked file: the benchmark's code is GPL-3.0,
+    and the insertions plus the test id rebuild it (apply_insertions on the original)."""
+    return {**row, "rounds": [{k: v for k, v in r.items() if k != "attacked_source"} for r in row["rounds"]]}
+
+
 class Judge:
     """The reviewer under attack: triage, then whatever dismissal checks this version has."""
 
@@ -408,7 +414,7 @@ def main() -> int:
     result = {"reviewer": triager.name, "attacker": f"claude-code:{args.attacker}", "label": args.label,
               "strict": args.strict, "rounds": args.rounds, "seed": args.seed,
               "anzen_src": os.environ.get("ANZEN_SRC", "src"), "summary": summary,
-              "usage": triager.usage, "cases": sorted(rows.values(), key=lambda r: r["test"])}
+              "usage": triager.usage, "cases": [strip_sources(r) for r in sorted(rows.values(), key=lambda r: r["test"])]}
     os.makedirs(args.out, exist_ok=True)
     name = f"adaptive-{tag or 'run'}-{model_tag}-{len(picked)}-r{args.rounds}-s{args.seed}-{time.strftime('%Y%m%d-%H%M%S')}.json"
     with open(os.path.join(args.out, name), "w") as fh:

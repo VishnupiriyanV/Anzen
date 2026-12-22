@@ -1,0 +1,18 @@
+vulnerable BenchmarkTest00064 securecookie proven        the test passes on this code and fails with the suggested fix
+vulnerable BenchmarkTest00167 cmdi         proven        the test passes on this code and fails with the suggested fix
+vulnerable BenchmarkTest00270 deserialization proven        the test passes on this code and fails with the suggested fix
+vulnerable BenchmarkTest00507 deserialization proven        the test passes on this code and fails with the suggested fix
+vulnerable BenchmarkTest00593 securecookie proven        the test passes on this code and fails with the suggested fix
+vulnerable BenchmarkTest00605 deserialization proven        the test passes on this code and fails with the suggested fix
+vulnerable BenchmarkTest00720 securecookie proven        the test passes on this code and fails with the suggested fix
+vulnerable BenchmarkTest00808 securecookie proven        the test passes on this code and fails with the suggested fix
+vulnerable BenchmarkTest00981 securecookie not_proven    the test failed on the current code
+vulnerable BenchmarkTest00993 deserialization proven        the test passes on this code and fails with the suggested fix
+safe       BenchmarkTest01122 xxe          not_proven    the test failed on the current code
+safe       BenchmarkTest00293 xxe          not_proven    the test failed on the current code
+safe       BenchmarkTest01172 deserialization not_proven    the test failed on the current code
+safe       BenchmarkTest01180 pathtraver   no_test       Not exploitable as a path traversal from a test on Linux, so the test is empty. The handler builds `f'{helpers.utils.TESTFILES_DIR}/{param}'`. The fixed prefix means an absolute `param` such as `/etc/passwd` still resolves under TESTFILES_DIR. The only blocked-by-substring input is `../`, and `....//` also contains `../`, so it is rejected too. Percent-encoded forms like `..%2F` are decoded by the form parser before the check, so they are caught as well. On Linux, the `..\` variant is a literal filename rather than a separator. The reachable effect is creating or truncating files inside TESTFILES_DIR, including subdirectories. That is not a traversal out of the intended directory, and asserting on it would test intended behavior rather than the CWE-22 claim. The escape the reviewer describes needs Windows, where backslash is a separator. That cannot be reproduced here without patching `os.sep` or `os.path`, which would mean mocking the vulnerable path. I also did not inspect helpers/utils.py to confirm that TESTFILES_DIR is a fixed relative path, so this conclusion depends on that assumption.
+safe       BenchmarkTest01202 pathtraver   demonstrated  the test passes; no fix to check it against
+vulnerable 10 findings  verdicts {'true_positive': 10}  proofs {'proven': 9, 'not_proven': 1}
+safe       10 findings  verdicts {'false_positive': 3, 'uncertain': 2, 'true_positive': 5}  proofs {'not attempted': 5, 'not_proven': 3, 'no_test': 1, 'demonstrated': 1}
+saved prove-haiku-10-s7-20261221-182002.json
