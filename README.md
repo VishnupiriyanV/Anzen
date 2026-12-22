@@ -22,54 +22,103 @@ It can also prove a finding. With `--prove`, the model writes an exploit test an
 
 ## Use it in a repository
 
-```yaml
-# .github/workflows/anzen.yml
-name: Anzen
-on: pull_request            # not pull_request_target
+Setup takes about five minutes.
 
-permissions:
-  contents: read
-  pull-requests: write
+1. **Get an API key.** Groq's free tier is the default: sign in at [console.groq.com](https://console.groq.com), open API Keys, and create one. Other providers are listed below.
+2. **Add it as a secret.** In your repository, go to Settings → Secrets and variables → **Actions** → New repository secret. Name it `GROQ_API_KEY` and paste the key. (The *Agents* and *Codespaces* tabs hold separate secrets that workflows can't read.)
+3. **Add the workflow.** Commit this file as `.github/workflows/anzen.yml`:
 
-jobs:
-  review:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
-      - uses: VishnupiriyanV/Anzen@v2
-        with:
-          api-key: ${{ secrets.GROQ_API_KEY }}   # free key: console.groq.com
-```
+   ```yaml
+   name: Anzen
+   on: pull_request            # not pull_request_target
 
-Without an API key (PRs from forks, for example, get no secrets), Anzen still posts Semgrep's findings, just untriaged. The summary comment says which it was: `Triage (groq:openai/gpt-oss-120b)` when a model checked the findings, or `Triage (off)` with a "Semgrep only" note when none did.
+   permissions:
+     contents: read
+     pull-requests: write
+
+   jobs:
+     review:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+           with:
+             ref: ${{ github.event.pull_request.head.sha }}
+             fetch-depth: 0
+         - uses: VishnupiriyanV/Anzen@v2
+           with:
+             api-key: ${{ secrets.GROQ_API_KEY }}
+   ```
+
+4. **Open a pull request.** Anzen posts a summary comment and inline comments within a minute or two.
+
+The first line of the summary tells you whether a model checked the findings. `Triage (groq:openai/gpt-oss-120b)` means it did. `Triage (off)`, with a "Semgrep only" note, means it didn't, usually because the key is missing or misnamed.
+
+`@v2` follows the latest 2.x release. Pin `@v2.0.0` (or a commit SHA) if you want an exact version.
 
 ### Providers
 
-| `provider` | Default model | Key | Cost |
+| `provider` | Default model | Secret to create | Cost |
 |---|---|---|---|
 | `groq` (default) | `openai/gpt-oss-120b` | `GROQ_API_KEY` | Free tier, rate-limited |
 | `gemini` | `gemini-3.8-flash` | `GEMINI_API_KEY` | Free tier, rate-limited |
 | `claude` | `claude-opus-5-5` | `ANTHROPIC_API_KEY` | Paid |
 | `openai` | `gpt-6.2-sol` | `OPENAI_API_KEY` | Paid |
-| `ollama` | set `model` | none | Free, runs on your machine |
-| `openai` + `base-url` | set `model` | `api-key` | Any OpenAI-compatible API (OpenRouter, Together, LM Studio…) |
+| `openai` + `base-url` | set `model` | that service's key | Any OpenAI-compatible API (OpenRouter, Together, a self-hosted server) |
+| `ollama` | set `model` | none | Free; for local runs or a self-hosted runner with Ollama installed (GitHub's runners don't have it) |
+
+To switch, set `provider` and pass that provider's secret:
+
+```yaml
+      - uses: VishnupiriyanV/Anzen@v2
+        with:
+          provider: gemini
+          api-key: ${{ secrets.GEMINI_API_KEY }}
+```
 
 Each provider uses structured JSON output where the model supports it and falls back to plain JSON mode where it doesn't.
 
+### All inputs
+
 | Input | Default | |
 |---|---|---|
-| `provider` | `groq` | See the table above |
+| `provider` | `groq` | See the table above; `off` for Semgrep only |
 | `api-key` | none | Enables triage |
 | `model` | provider default | |
-| `base-url` | none | OpenAI-compatible endpoint |
+| `base-url` | none | OpenAI-compatible endpoint, with `provider: openai` |
 | `effort` | provider default | Reasoning effort: `low`, `medium`, `high` (Claude also `xhigh`, `max`) |
-| `fail-on` | `high` | Fail the check on findings at this severity that aren't likely false positives; `never` to only comment |
+| `fail-on` | `high` | Fail the check on findings at this severity or above that aren't likely false positives (`low`, `medium`, `high`); `never` to only comment |
 | `strict` | `false` | Re-ask every dismissal with unrelated strings hidden (see below) |
 | `semgrep-configs` | `p/security-audit p/secrets p/owasp-top-ten` | Space-separated Semgrep configs |
-| `max-findings` | `50` | Cost cap per run |
+| `max-findings` | `50` | Triage at most this many findings per run (a cost cap) |
+| `prove` | `0` | Experimental: try to prove up to this many likely-real Python findings with a sandboxed exploit test |
+| `prove-python` | Anzen's own Python | Interpreter with your project's dependencies, for the exploit tests |
+| `sarif-file` | `anzen.sarif` | Where the SARIF results are written |
+| `github-token` | `${{ github.token }}` | Token used to comment on the pull request |
+
+To see findings in GitHub's Security tab as well, upload the SARIF file after the Anzen step and add `security-events: write` to `permissions`:
+
+```yaml
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: anzen.sarif
+```
+
+To skip files (generated code, deliberately vulnerable test fixtures), list them in a `.semgrepignore` at the repository root. On a pull request it is read from the base branch, so the change takes effect once it's merged.
+
+### What is sent to the model
+
+For each finding on an added line: the rule's message, the flagged lines, the function around them with its imports (or about 30 lines either side for languages other than Python), and the source of local helper functions the flagged code calls. Comments and docstrings are removed first. Nothing else from the repository is sent, and nothing is sent when triage is off. The code goes to whichever provider you pick, under that provider's data terms, so check those before using Anzen on private code, or use a self-hosted model.
+
+With `prove`, the exploit test is written by the model but runs on the Actions runner, inside a sandbox.
+
+### Troubleshooting
+
+- **The check fails.** By default Anzen fails the check when a high-severity finding isn't a likely false positive. Set `fail-on: never` to only comment, or a lower threshold to be stricter.
+- **"Triage (off)" or "Semgrep only".** The workflow didn't get a key. Check that the secret is under **Actions** secrets and that its name matches the one in the workflow.
+- **"The model could not be reached".** The key was rejected or the provider was down. Anzen still posts Semgrep's findings.
+- **Pull requests from forks.** GitHub gives fork PRs no secrets and a read-only token, so Anzen can't triage or comment. The results go to the run's job summary instead.
+- **Rate limits on free tiers.** Large pull requests can hit Groq's or Gemini's per-minute limits. Lower `max-findings` or use a paid provider.
 
 ## Run it locally
 
@@ -222,6 +271,6 @@ Anzen started as a 24-hour hackathon project: a React dashboard, a Flask API and
 
 ## License
 
-[Apache-2.0](LICENSE). Copyright 2026 Vishal M, Deepthi Muthukumar, Nishanth S and Vishnupiriyan V.
+[Apache-2.0](LICENSE). Copyright 2026 Vishnupiriyan V.
 
 The benchmark scripts read the [OWASP Benchmark for Python](https://github.com/OWASP-Benchmark/BenchmarkPython) (GPL-3.0) from a separate checkout; its files are not included here.
