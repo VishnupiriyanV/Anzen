@@ -1,5 +1,5 @@
 name: Anzen security review
-description: Semgrep findings on a pull request's new lines, triaged by an LLM (Groq free tier by default), posted as review comments with one-click fixes.
+description: Checks Semgrep findings on your pull requests with AI, so you only see the real security bugs.
 branding:
   icon: shield
   color: blue
