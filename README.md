@@ -39,7 +39,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
-      - uses: VishnupiriyanV/Anzen@main
+      - uses: VishnupiriyanV/Anzen@v2
         with:
           api-key: ${{ secrets.GROQ_API_KEY }}   # free key: console.groq.com
 ```
